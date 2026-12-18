@@ -25,6 +25,8 @@ describe('selectRailListState', () => {
       workspacesActive: false,
       activityActive: true,
       listShowsWorkspaces: false,
+      botsActive: false,
+      listShowsBots: false,
       activityInbox: true
     })
     expect(
@@ -37,6 +39,8 @@ describe('selectRailListState', () => {
       workspacesActive: true,
       activityActive: false,
       listShowsWorkspaces: true,
+      botsActive: false,
+      listShowsBots: false,
       activityInbox: true
     })
   })

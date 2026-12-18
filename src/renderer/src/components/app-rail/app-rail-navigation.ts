@@ -1,3 +1,4 @@
+import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
@@ -82,11 +83,11 @@ export function isWorkspacesRailItemActive(
   return state.activeView === 'terminal' && (state.sidebarBody ?? 'workspaces') === 'workspaces'
 }
 
-/** The list column's two rail items: Workspaces shows the workspace list, Activity the inbox. */
-export type ListRailItemId = 'workspaces' | 'activity'
+/** Destinations that share the left list column. */
+export type ListRailItemId = 'workspaces' | 'bots' | 'activity'
 
 function listRailItemBody(item: ListRailItemId): UISlice['sidebarBody'] {
-  return item === 'activity' ? 'agents' : 'workspaces'
+  return item === 'activity' ? 'agents' : item
 }
 
 export function isListRailItemActive(
@@ -100,11 +101,14 @@ export function isListRailItemActive(
 }
 
 /**
- * Re-clicking an active list item (Workspaces or Activity) toggles the list; from anywhere else it returns to the
+ * Re-clicking an active list item toggles the list; from anywhere else it returns to the
  * list showing that body and never collapses it.
  */
 export function activateListRailItem(store: RailNavigationStore, item: ListRailItemId): void {
   const { getState } = store
+  if (item === 'bots' && getState().collapsedGroups.has(BOTS_GROUP_KEY)) {
+    getState().toggleCollapsedGroup(BOTS_GROUP_KEY)
+  }
   if (isListRailItemActive(getState(), item)) {
     getState().toggleSidebar()
     return

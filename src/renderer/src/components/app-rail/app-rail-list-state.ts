@@ -9,6 +9,8 @@ const WORKSPACES_ACTIVE = 1
 const ACTIVITY_ACTIVE = 2
 const LIST_SHOWS_ACTIVITY = 4
 const ACTIVITY_INBOX = 8
+const LIST_SHOWS_BOTS = 16
+const BOTS_ACTIVE = 32
 
 export function selectRailListState(
   state: Pick<UISlice, 'activeView' | 'sidebarBody'> &
@@ -19,6 +21,9 @@ export function selectRailListState(
   // Activity is a rail item only with the experimental Activity Center and app rail on.
   const inbox = selectActivityInboxEnabled(state)
   let bits = (showsActivity ? LIST_SHOWS_ACTIVITY : 0) | (inbox ? ACTIVITY_INBOX : 0)
+  if (state.sidebarBody === 'bots') {
+    return bits | LIST_SHOWS_BOTS | (state.activeView === 'terminal' ? BOTS_ACTIVE : 0)
+  }
   if (state.activeView === 'terminal') {
     bits |= showsActivity ? (inbox ? ACTIVITY_ACTIVE : 0) : WORKSPACES_ACTIVE
   }
@@ -27,6 +32,8 @@ export function selectRailListState(
 
 export type RailListState = {
   workspacesActive: boolean
+  botsActive: boolean
+  listShowsBots: boolean
   activityActive: boolean
   listShowsWorkspaces: boolean
   /** The rail shows Activity (app rail and Activity Center on). */
@@ -36,8 +43,10 @@ export type RailListState = {
 export function decodeRailListState(bits: number): RailListState {
   return {
     workspacesActive: (bits & WORKSPACES_ACTIVE) !== 0,
+    botsActive: (bits & BOTS_ACTIVE) !== 0,
+    listShowsBots: (bits & LIST_SHOWS_BOTS) !== 0,
     activityActive: (bits & ACTIVITY_ACTIVE) !== 0,
-    listShowsWorkspaces: (bits & LIST_SHOWS_ACTIVITY) === 0,
+    listShowsWorkspaces: (bits & (LIST_SHOWS_ACTIVITY | LIST_SHOWS_BOTS)) === 0,
     activityInbox: (bits & ACTIVITY_INBOX) !== 0
   }
 }

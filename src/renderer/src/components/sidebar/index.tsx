@@ -30,14 +30,14 @@ import { useWorkspaceBoardPanel } from './workspace-board/surface/useWorkspaceBo
 import { useWorkspaceRevealBodyRedirect } from './worktree-list/navigation/use-workspace-reveal-body-redirect'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { AgentDashboardSidebarHost, MainSidebarBotsSection } from './sidebar-lazy-sections'
-import { LoadingMarker, SidebarLoadingBoundary } from './SidebarLoadingStatus'
+import { AgentDashboardSidebarHost } from './sidebar-lazy-sections'
+import { MainSidebarBots } from './MainSidebarBots'
 import { SidebarActivityBody, ThreadsSection, useActivityFolds } from './sidebar-activity-body'
 import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchainScanBanner'
 import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
 import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/StalledTerminalDaemonBanner'
 import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
-import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
+import { SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
@@ -46,6 +46,7 @@ import { selectBotsEnabled } from '@/lib/bots-enabled'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { WorktreeCardsIntroNotice } from './workspace-card/template/WorktreeCardsIntroNotice'
 import {
+  selectAppRailVisible,
   selectRailPageHidesWorkspaceList,
   selectWorkspaceListOpen,
   WORKSPACE_LIST_REGION_ID
@@ -130,12 +131,6 @@ function Sidebar({
   }, [repoCount, startupWorktreeRefreshCompleted, fetchAllWorktrees])
 
   useEffect(() => {
-    if (!sidebarOpen && workspaceBoardRenderedOpen) {
-      closeWorkspaceBoard()
-    }
-  }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
-
-  useEffect(() => {
     if (!showAgentDashboard && agentDashboardDrawerOpen) {
       setAgentDashboardDrawerOpen(false)
     }
@@ -146,6 +141,7 @@ function Sidebar({
   const drawerCoversSeam =
     workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
 
+  const railVisible = useAppStore(selectAppRailVisible)
   useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody === 'agents')
   const sidebarProjectsFirst = useAppStoreKey('sidebarProjectsFirst')
   const sidebarThreadsPosition = useAppStoreKey('sidebarThreadsPosition')
@@ -153,15 +149,27 @@ function Sidebar({
   const botsEnabled = useAppStoreFields(['settings', 'orcaProfileAuthStatus'], selectBotsEnabled)
   const sectionsVisible = sidebarSectionVisibility(settings, botsEnabled)
   const mainList = !setScoped && sidebarBody !== 'agents'
-  const botsShown = mainList && sectionsVisible.bots
+  const botsInRailPage = railVisible && sidebarBody === 'bots'
+  const botsShown = mainList && sectionsVisible.bots && (botsInRailPage || !railVisible)
+  const sharedBots = botsShown && !botsInRailPage
   const threadsEnabled = !setScoped && sectionsVisible.threads
-  const threadsShown = mainList && sectionsVisible.threads
-  const projectsHidden = mainList && !sectionsVisible.projects
+  const threadsShown = mainList && sectionsVisible.threads && !botsInRailPage
+  const projectsHidden = mainList && (!sectionsVisible.projects || botsInRailPage)
+  const botsOnly = botsShown && (botsInRailPage || (projectsHidden && !threadsShown))
+  useEffect(() => {
+    if (sidebarBody === 'bots' && !botsOnly) {
+      appStoreActions.setSidebarBody('workspaces')
+    }
+  }, [sidebarBody, botsOnly])
+  useEffect(() => {
+    if ((!sidebarOpen || botsOnly) && workspaceBoardRenderedOpen) {
+      closeWorkspaceBoard()
+    }
+  }, [sidebarOpen, botsOnly, workspaceBoardRenderedOpen, closeWorkspaceBoard])
   const projectsCollapsed = useAppStoreKey(
     'collapsedGroups',
-    (groups) => projectsHidden || (botsShown && groups.has(PROJECTS_SECTION_GROUP_KEY))
+    (groups) => projectsHidden || (sharedBots && groups.has(PROJECTS_SECTION_GROUP_KEY))
   )
-  const botsOnly = projectsHidden && !threadsShown
   const sidebarRef = React.useCallback(
     (node: HTMLDivElement | null) => {
       containerRef.current = node
@@ -171,27 +179,16 @@ function Sidebar({
     [containerRef, dropOwnerRef, setScoped, sidebarOpen]
   )
 
-  const botsSection =
-    botsShown && (sidebarOpen || MainSidebarBotsSection.isLoaded()) ? (
-      <SidebarBotsSplit
-        key="bots"
-        projectsCollapsed={projectsCollapsed}
-        projectsHidden={projectsHidden}
-        standalone={botsOnly}
-        projectsFirst={sidebarProjectsFirst}
-      >
-        <SidebarLoadingBoundary section="bots">
-          <MainSidebarBotsSection.WithFallback
-            recoveryEnabled={sidebarOpen}
-            sidebarOpen={sidebarOpen}
-            fallback={<LoadingMarker active={sidebarOpen} />}
-            onOpenBot={closeWorkspaceBoard}
-            reorderable={!botsOnly}
-            standalone={botsOnly}
-          />
-        </SidebarLoadingBoundary>
-      </SidebarBotsSplit>
-    ) : null
+  const botsSection = botsShown ? (
+    <MainSidebarBots
+      key="bots"
+      sidebarOpen={sidebarOpen}
+      standalone={botsOnly}
+      projectsCollapsed={projectsCollapsed}
+      projectsFirst={sidebarProjectsFirst}
+      onOpenBot={closeWorkspaceBoard}
+    />
+  ) : null
   const bellBySearch = !setScoped && !sectionsVisible.projects && !activityInbox
   const header = (
     <SidebarHeader
@@ -202,8 +199,8 @@ function Sidebar({
       onWorkspaceBoardMenuOpenChange={setWorkspaceBoardMenuOpen}
       activityOptionsTarget={setAgentOptionsTarget}
       activityCountTarget={setActivityCountTarget}
-      collapsible={botsShown}
-      reorderable={botsShown || threadsShown}
+      collapsible={sharedBots}
+      reorderable={sharedBots || threadsShown}
       projectsCollapseTarget={setCollapseTarget}
       projectScoped={projectScoped}
     />
@@ -246,7 +243,7 @@ function Sidebar({
             </>
           )}
           <SidebarProjectsListSlot
-            botsShown={botsShown || threadsShown}
+            botsShown={sharedBots || threadsShown}
             collapsed={projectsCollapsed}
           >
             <WorktreeListGate
@@ -274,20 +271,21 @@ function Sidebar({
   )
   const sections = {
     bots: botsSection,
-    projects: projectsSection,
-    threads: threadsEnabled && (
-      <ThreadsSection
-        key="threads"
-        visible={threadsShown && sidebarOpen}
-        onOpen={closeWorkspaceBoard}
-        standalone={projectsHidden && !botsShown}
-        projectsCollapsed={projectsCollapsed}
-        projectsFirst={
-          sectionOrder.indexOf(projectsCollapsed ? 'bots' : 'projects') <
-          sectionOrder.indexOf('threads')
-        }
-      />
-    )
+    projects: botsInRailPage ? null : projectsSection,
+    threads:
+      threadsEnabled && !botsInRailPage ? (
+        <ThreadsSection
+          key="threads"
+          visible={threadsShown && sidebarOpen}
+          onOpen={closeWorkspaceBoard}
+          standalone={projectsHidden && !botsShown}
+          projectsCollapsed={projectsCollapsed}
+          projectsFirst={
+            sectionOrder.indexOf(projectsCollapsed ? 'bots' : 'projects') <
+            sectionOrder.indexOf('threads')
+          }
+        />
+      ) : null
   }
 
   return (

@@ -5,6 +5,7 @@ import { useShallow } from '@/store/shallow'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import { sidebarSectionVisibility } from '../../sidebar-section-visibility'
+import { selectAppRailVisible } from '@/components/app-rail/app-rail-layout'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import {
   isProjectWindow,
@@ -29,13 +30,15 @@ export function selectSidebarCycleOrigin(
     : getActiveSidebarWorkspaceId(state.activeWorkspaceKey, state.activeWorktreeId)
 }
 
-/** The sidebar lists Bots, so Projects can be folded; known before the lazy Bots section mounts. */
+/** Without the rail, Bots still shares the Projects list. */
 export function selectSidebarBotsShown(
-  state: Pick<AppState, 'sidebarBody' | 'settings' | 'orcaProfileAuthStatus'>
+  state: Pick<AppState, 'sidebarBody' | 'settings' | 'orcaProfileAuthStatus'> &
+    Partial<Pick<AppState, 'appRailIntroStage'>>
 ): boolean {
   return (
     !isSecondaryAppWindow() &&
     (state.sidebarBody ?? 'workspaces') !== 'agents' &&
+    (state.sidebarBody === 'bots' || !selectAppRailVisible(state)) &&
     sidebarSectionVisibility(state.settings, selectBotsEnabled(state)).bots
   )
 }
@@ -45,7 +48,11 @@ export function selectSidebarProjectsShown(
   state: Parameters<typeof selectSidebarBotsShown>[0] & Pick<AppState, 'collapsedGroups'>
 ): boolean {
   if (!isSecondaryAppWindow() && state.sidebarBody !== 'agents') {
-    const { projects, bots } = sidebarSectionVisibility(state.settings, selectBotsEnabled(state))
+    if (state.sidebarBody === 'bots' && selectAppRailVisible(state)) {
+      return false
+    }
+    const { projects } = sidebarSectionVisibility(state.settings, selectBotsEnabled(state))
+    const bots = selectSidebarBotsShown(state)
     return projects && (!bots || !state.collapsedGroups.has(PROJECTS_SECTION_GROUP_KEY))
   }
   return (
