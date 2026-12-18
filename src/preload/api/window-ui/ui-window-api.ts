@@ -87,6 +87,7 @@ export type UiWindowApi = {
   onWindowWillMove?: (callback: () => void) => () => void
   minimize: () => void
   maximize: () => void
+  setComputerFullscreen?: (active: boolean) => void
   isMaximized: () => Promise<boolean>
   onMaximizeChanged: (callback: (isMaximized: boolean) => void) => () => void
   /** Focused, shown and not minimized, from the owning window itself. */

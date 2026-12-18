@@ -1,3 +1,4 @@
+import { COMPUTER_OWNER, COMPUTER_TAB } from '../plugin-panels/bot-computer'
 import { useOriginalFolderProject } from '../folder-workspaces/use-original-folder-project'
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
@@ -137,8 +138,15 @@ export function useRightSidebarActivityItems({
   )
   const pluginPanels = usePluginPanels()
   const visiblePluginPanels = useMemo(
-    () => (pluginSystemEnabled ? pluginPanels : []),
-    [pluginPanels, pluginSystemEnabled]
+    () =>
+      pluginSystemEnabled
+        ? pluginPanels.filter(
+            (panel) =>
+              panel.tabKey !== COMPUTER_TAB ||
+              (bot?.id === COMPUTER_OWNER && !isGroupHome && !creatingWorktree)
+          )
+        : [],
+    [pluginPanels, pluginSystemEnabled, bot?.id, isGroupHome, creatingWorktree]
   )
   const installedPlugins = usePluginPanelsStore((s) => s.plugins)
   const pluginFetchStatus = usePluginPanelsStore((s) => s.fetchStatus)

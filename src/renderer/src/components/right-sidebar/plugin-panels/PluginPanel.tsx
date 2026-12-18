@@ -1,3 +1,4 @@
+import { useComputerTakeover } from './use-computer-takeover'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { isPluginPanelTabKey } from '../../../../../shared/plugins/frames/plugin-tab-key'
 import { PLUGIN_PANEL_FRAME_NAME_PREFIX } from '../../../../../shared/plugins/frames/plugin-frame-bridge'
@@ -74,7 +75,9 @@ function PluginPanel({
     !visible && (declarative || panelFrameKey === null || panelFrameKey !== shownFrameKey)
   // Why evict rather than remount: a hidden guest must stay the document the person last saw.
   const onGuestGone = visible ? remountGone : onEvict
+  const callHostMethod = useComputerTakeover(tabKey, visible ? panelFrameKey : null, frameRef)
   const { onFrameLoad } = usePluginFrameHost({
+    callHostMethod,
     surface: 'panel',
     frameRef,
     // Why null: a declarative panel's own host wires its hidden guest instead, and a stale

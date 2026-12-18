@@ -54,6 +54,28 @@ export function ensureAppWindowChromeIpcInstalled(): void {
     }
   )
 
+  const expanded = new WeakSet<Electron.BrowserWindow>()
+  ipcMain.on('window:computer-fullscreen', (event, active: boolean) => {
+    const win = fullSenderWindow(event)?.window
+    if (!win || typeof active !== 'boolean' || expanded.has(win) === active) {
+      return
+    }
+    const mac = process.platform === 'darwin'
+    if (active) {
+      if (win.isFullScreen() || (mac && win.isSimpleFullScreen())) {
+        return
+      }
+      expanded.add(win)
+    } else {
+      expanded.delete(win)
+    }
+    if (mac) {
+      win.setSimpleFullScreen(active)
+    } else {
+      win.setFullScreen(active)
+    }
+  })
+
   ipcMain.on('window:minimize', (event) => {
     fullSenderWindow(event)?.window.minimize()
   })

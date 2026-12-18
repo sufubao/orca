@@ -227,6 +227,8 @@ export const uiClipboardAndWindowControlsApi = {
   maximize: (): void => {
     ipcRenderer.send('window:maximize')
   },
+  setComputerFullscreen: (active: boolean): void =>
+    ipcRenderer.send('window:computer-fullscreen', active),
   isMaximized: (): Promise<boolean> => ipcRenderer.invoke('window:isMaximized'),
   onMaximizeChanged: (callback: (isMaximized: boolean) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, isMaximized: boolean) =>

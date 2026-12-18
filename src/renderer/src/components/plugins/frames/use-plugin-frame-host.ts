@@ -10,6 +10,7 @@ import {
   createPluginFrameEnvelopeHandler,
   createPluginFrameMessageHandler,
   type PluginFrameDeclarativeChannel,
+  type PluginFrameHostOptions,
   type PluginFrameEditorChannel
 } from './plugin-frame-host'
 import {
@@ -22,6 +23,7 @@ import { usePluginFrameThemeSync } from './use-plugin-panel-theme-revision'
 
 /** Wires one plugin frame (panel or editor, iframe or guest): message host, watchdog and live theme. */
 export function usePluginFrameHost(options: {
+  callHostMethod?: PluginFrameHostOptions['callHostMethod']
   surface: 'panel' | 'editor'
   frameRef: RefObject<PluginFrameElement | null>
   /** Changes whenever a new document mounts; null while none is ready. */
@@ -40,6 +42,7 @@ export function usePluginFrameHost(options: {
   visible?: boolean
 }): { onFrameLoad: () => void } {
   const {
+    callHostMethod,
     surface,
     frameRef,
     frameKey,
@@ -83,6 +86,7 @@ export function usePluginFrameHost(options: {
     }
     let active = true
     const hostOptions = {
+      callHostMethod,
       surface,
       getFrameWindow,
       getSessionToken: () => sessionTokenRef.current,
@@ -136,6 +140,7 @@ export function usePluginFrameHost(options: {
       element.removeEventListener('render-process-gone', onGone)
     }
   }, [
+    callHostMethod,
     consumeHostActivation,
     declarative,
     editor,
