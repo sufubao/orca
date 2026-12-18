@@ -1,3 +1,4 @@
+import { isPersonalBuild } from '../../../shared/app-lifecycle/identity/personal-build'
 import {
   planManagedOrcadAutoUpdate,
   type ManagedOrcadAutoUpdateSkip
@@ -18,7 +19,7 @@ import type { OrcadUpdateDeferCode } from '../activation/orcad-update-plan'
 import { readLocalFullVersion } from '../install/remote-versioned-install'
 
 export type ManagedOrcadAutoUpdateOutcome =
-  | { outcome: 'skipped'; reason: ManagedOrcadAutoUpdateSkip }
+  | { outcome: 'skipped'; reason: ManagedOrcadAutoUpdateSkip | 'attach-only' }
   | { outcome: 'updated'; activeVersion: string }
   | { outcome: 'deferred'; code: string; reason: string }
   /** Candidate rejection or update failure; consult host state before assuming the incumbent serves. */
@@ -53,6 +54,9 @@ export async function autoUpdateManagedOrcadEnvironment(
     onUpdating: () => void
   }
 ): Promise<ManagedOrcadAutoUpdateOutcome> {
+  if (isPersonalBuild) {
+    return { outcome: 'skipped', reason: 'attach-only' }
+  }
   return await withManagedOrcadLifecycle(userDataPath, args.environmentId, async (managed) => {
     // Restarting during migration would race cutover staging.
     if (findIncompleteManagedOrcadMigration(userDataPath, managed.environment.id)) {
@@ -118,6 +122,9 @@ const bundledVersions = new Map<OrcadTarget, Promise<string | null>>()
 
 /** This build's orcad version for `target`; null when the build bundles none for it. */
 export function bundledManagedOrcadVersion(target: OrcadTarget): Promise<string | null> {
+  if (isPersonalBuild) {
+    return Promise.resolve(null)
+  }
   let version = bundledVersions.get(target)
   if (!version) {
     version = materializeOrcadArtifact(target).then(readLocalFullVersion, (error: unknown) => {

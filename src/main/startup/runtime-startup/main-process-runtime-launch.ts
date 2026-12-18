@@ -1,3 +1,4 @@
+import { isPersonalBuild } from '../../../shared/app-lifecycle/identity/personal-build'
 import { app, type BrowserWindow } from 'electron'
 import { findBundledWebClientRoot } from '../../../shared/web-client/bundled-web-client-root'
 import {
@@ -93,6 +94,9 @@ function installRuntimeRpc(
           preferPinnedWsPort: true,
           requirePinnedWsPort: true
         }
+      : {}),
+    ...(isPersonalBuild && isE2E
+      ? { pinnedBindHost: '127.0.0.1', exposeNetworkByDefault: false }
       : {}),
     webClientRoot: findBundledWebClientRoot(app.getAppPath())
   })

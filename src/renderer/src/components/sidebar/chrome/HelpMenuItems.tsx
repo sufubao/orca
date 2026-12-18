@@ -1,3 +1,4 @@
+import { isPersonalBuild } from '../../../../../shared/app-lifecycle/identity/personal-build'
 import React from 'react'
 import {
   BookOpen,
@@ -204,20 +205,24 @@ export function HelpMenuItems({
         <ExternalLink className="ml-auto size-3 text-muted-foreground" />
       </DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem
-        disabled={updateStatus.state === 'checking' || updateStatus.state === 'downloading'}
-        onPointerDown={handleCheckForUpdatesPointerDown}
-        onSelect={handleCheckForUpdates}
-        title={updateCheckHint}
-      >
-        {updateStatus.state === 'checking' ? (
-          <Loader2 className="size-3.5 animate-spin" />
-        ) : (
-          <RefreshCw className="size-3.5" />
-        )}
-        {t('auto.components.sidebar.SidebarSettingsHelpMenu.29c56f30ee', 'Check for Updates')}
-      </DropdownMenuItem>
-      {innerSeparator}
+      {!isPersonalBuild && (
+        <>
+          <DropdownMenuItem
+            disabled={updateStatus.state === 'checking' || updateStatus.state === 'downloading'}
+            onPointerDown={handleCheckForUpdatesPointerDown}
+            onSelect={handleCheckForUpdates}
+            title={updateCheckHint}
+          >
+            {updateStatus.state === 'checking' ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="size-3.5" />
+            )}
+            {t('auto.components.sidebar.SidebarSettingsHelpMenu.29c56f30ee', 'Check for Updates')}
+          </DropdownMenuItem>
+          {innerSeparator}
+        </>
+      )}
       <DropdownMenuItem onSelect={onRestartOrca} disabled={isRestartingOrca}>
         <RotateCw className="size-3.5" />
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1', 'Restart Orca')}

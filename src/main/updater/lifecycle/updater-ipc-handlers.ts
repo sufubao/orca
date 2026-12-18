@@ -1,3 +1,4 @@
+import { isPersonalBuild } from '../../../shared/app-lifecycle/identity/personal-build'
 import { app, ipcMain } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
 import type {
@@ -33,6 +34,13 @@ export function registerUpdaterHandlers(): void {
 
   ipcMain.handle('updater:getStatus', () => getLoadedUpdateStatus())
   ipcMain.handle('updater:getVersion', () => app.getVersion())
+  if (isPersonalBuild) {
+    ipcMain.handle('updater:check', () => getLoadedUpdateStatus())
+    ipcMain.handle('updater:dismissNudge', () => undefined)
+    ipcMain.handle('updater:dismissAvailableUpdate', () => undefined)
+    ipcMain.handle('updater:listBuilds', (_event, channel) => ({ ok: true, channel, builds: [] }))
+    return
+  }
   ipcMain.handle('updater:check', async (_event, options?: UpdateCheckOptions) => {
     await ensureAutoUpdaterConfigured()
     return (await loadUpdaterService()).checkForUpdatesFromMenu(options)

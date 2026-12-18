@@ -1,3 +1,4 @@
+import { isPersonalBuild } from '../../../../../shared/app-lifecycle/identity/personal-build'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -140,6 +141,17 @@ export function GeneralUpdateSettingsSection({
     updatesDisabledByTeam,
     now
   })
+
+  if (isPersonalBuild) {
+    return (
+      <SettingsGroup title="Orca" action={headerAction}>
+        <div className="px-4 py-3 text-sm">
+          <div>Orca {appVersion}</div>
+          <p className="text-muted-foreground">个人构建 · 仅手动更新</p>
+        </div>
+      </SettingsGroup>
+    )
+  }
 
   return (
     <SettingsGroup

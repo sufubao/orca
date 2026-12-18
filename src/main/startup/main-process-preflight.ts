@@ -22,8 +22,9 @@ import {
   installUncaughtExceptionQuitGuard,
   installUnhandledRejectionLogging
 } from './process-failure/main-process-error-guards'
-import { configureRemoteServerUpdater } from '../runtime/hosts/management/remote-server-updater'
-import { isQuittingForUpdate, loadUpdaterService } from '../updater/updater-service-slot'
+import { configureDesktopUpdater } from './configure-desktop-updater'
+import { isPersonalBuild } from '../../shared/app-lifecycle/identity/personal-build'
+import { isQuittingForUpdate } from '../updater/updater-service-slot'
 import {
   getDevInstanceIdentity,
   shouldApplyPreReadyAppName
@@ -159,19 +160,9 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   installUnhandledRejectionLogging()
   // Expose version without Electron imports for main/daemon TERM_PROGRAM_VERSION.
   process.env.ORCA_APP_VERSION = app.getVersion()
-  configureRemoteServerUpdater(
-    {
-      getSnapshot: async (runtimeId) =>
-        (await loadUpdaterService()).getRemoteServerUpdaterSnapshot(runtimeId),
-      check: async (runtimeId, options) =>
-        (await loadUpdaterService()).checkForRemoteServerUpdate(runtimeId, options),
-      download: async (runtimeId) =>
-        (await loadUpdaterService()).downloadRemoteServerUpdate(runtimeId),
-      install: async (runtimeId, options) =>
-        (await loadUpdaterService()).installRemoteServerUpdate(runtimeId, options)
-    },
-    state.isServeMode ? 'unsupported-headless-serve' : 'interactive'
-  )
+  if (!isPersonalBuild) {
+    configureDesktopUpdater(state.isServeMode)
+  }
   patchPackagedProcessPath()
   // The synchronous seed covers early IPC; packaged login-shell hydration adds rc PATH later.
   if (app.isPackaged && process.platform !== 'win32') {
@@ -286,7 +277,9 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // #16761: install supervisor disconnect after canonical path setup but before any await, which would allow orphaning before listener installation.
   serveUpdateHandoff.installServeSupervisorDisconnectQuit(state.isServeMode)
   // Use captured userData for the next-launch press-and-hold record.
-  applyMacPressAndHoldDefaultAtStartup(getCanonicalUserDataPath())
+  if (!isPersonalBuild || !process.env.ORCA_E2E_USER_DATA_DIR) {
+    applyMacPressAndHoldDefaultAtStartup(getCanonicalUserDataPath())
+  }
   // Late app.getPath may change across restarts; persistence needs canonical userData.
   configureSessionParseCachePersistence({
     filePath: join(getCanonicalUserDataPath(), 'ai-vault', 'session-parse-cache.json'),

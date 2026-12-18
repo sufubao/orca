@@ -1,3 +1,4 @@
+import { isPersonalBuild } from '../../shared/app-lifecycle/identity/personal-build'
 import { BrowserWindow, Menu, app } from 'electron'
 import { getEffectiveKeybindingsForAction } from '../../shared/keybindings/effective'
 import type { KeybindingActionId, KeybindingOverrides } from '../../shared/keybindings/types'
@@ -85,6 +86,7 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   // Share modifier-click release-channel routing across platform-specific update menu locations.
   const checkForUpdatesItem: Electron.MenuItemConstructorOptions = {
     id: CHECK_FOR_UPDATES_ID,
+    visible: !isPersonalBuild,
     enabled: !pendingUpdaterSetupRegistration(),
     label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
     click: (_menuItem, _window, event) => {

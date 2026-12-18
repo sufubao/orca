@@ -102,6 +102,7 @@ function skipped(
     case 'no-template':
     case 'migrating':
       return { note: { state: reason }, reason: 'connected', recorded: false }
+    case 'attach-only':
     case 'current':
       return { note: undefined, reason: 'connected', recorded: false }
   }

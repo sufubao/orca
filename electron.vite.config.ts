@@ -229,6 +229,7 @@ export const electronViteConfig: UserConfig = {
       }
     },
     define: {
+      __ORCA_PERSONAL_BUILD__: JSON.stringify(process.env.ORCA_FORK_BUILD === '1'),
       ORCA_BUILD_IDENTITY: ORCA_BUILD_IDENTITY_LITERAL,
       ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
@@ -261,6 +262,7 @@ export const electronViteConfig: UserConfig = {
     // Shared node_modules installs must not share dependency optimization state across worktrees.
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
+      __ORCA_PERSONAL_BUILD__: JSON.stringify(process.env.ORCA_FORK_BUILD === '1'),
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES
     },
