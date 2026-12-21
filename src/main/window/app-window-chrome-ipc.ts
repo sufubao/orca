@@ -4,7 +4,6 @@ import { windowOfSender, type AppWindowEntry } from './app-window-registry'
 import { syncWindowChrome } from './main-window/main-window-visual-lifecycle'
 import type { TitleBarOverlayColors } from './presentation/window-title-bar-overlay'
 import { readWebsitesSnapshot } from './websites-registry-ipc'
-import { browserSessionRegistry } from '../browser/sessions/profiles/browser-session-registry'
 
 let installed = false
 let openSettingsHandler: (() => void) | null = null
@@ -143,6 +142,8 @@ export function ensureAppWindowChromeIpcInstalled(): void {
     const snapshot = await readWebsitesSnapshot({ probe: options?.probe === true })
     let browserPartition: string | undefined
     try {
+      const { browserSessionRegistry } =
+        await import('../browser/sessions/profiles/browser-session-registry')
       browserPartition = browserSessionRegistry.getDefaultProfile().partition
     } catch {
       browserPartition = undefined
