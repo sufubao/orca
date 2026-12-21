@@ -12,11 +12,18 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { Website } from './website-registry'
-import { ORIGIN_VARIANT, rowOriginLabel, STATE_LABEL, STATE_VARIANT } from './WebsiteRow'
+import {
+  maskUrlSecrets,
+  ORIGIN_VARIANT,
+  rowOriginLabel,
+  STATE_LABEL,
+  STATE_VARIANT
+} from './WebsiteRow'
 
 export function WebsiteDetailToolbar({
   site,
   currentUrl,
+  tunnelLabel,
   loading,
   canGoBack,
   canGoForward,
@@ -31,6 +38,7 @@ export function WebsiteDetailToolbar({
 }: {
   site: Website
   currentUrl: string
+  tunnelLabel?: string | null
   loading: boolean
   canGoBack: boolean
   canGoForward: boolean
@@ -79,7 +87,14 @@ export function WebsiteDetailToolbar({
         )}
       </Button>
       <div className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-muted/35 px-2.5">
-        <span className="min-w-0 flex-1 truncate font-mono text-xs">{currentUrl || site.url}</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-xs">
+          {maskUrlSecrets(currentUrl || site.url)}
+        </span>
+        {tunnelLabel ? (
+          <Badge variant="success" className="h-4 shrink-0 px-1.5 text-3xs">
+            {tunnelLabel}
+          </Badge>
+        ) : null}
         {site.liveStatusText ? (
           <span className="shrink-0 text-3xs text-muted-foreground">{site.liveStatusText}</span>
         ) : null}

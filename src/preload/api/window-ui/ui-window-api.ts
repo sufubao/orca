@@ -11,7 +11,10 @@ import type {
   RichMarkdownContextMenuCommandPayload,
   RichMarkdownContextMenuTableTarget
 } from '../../../shared/editor/markdown/rich-markdown-context-menu'
-import type { WebsitesSnapshot } from '../../../shared/websites/websites-types'
+import type {
+  WebsiteForwardResult,
+  WebsitesSnapshot
+} from '../../../shared/websites/websites-types'
 
 export type UiWindowApi = {
   readClipboardText: (options?: ReadClipboardTextOptions) => Promise<string>
@@ -101,6 +104,7 @@ export type UiWindowApi = {
   popupMenu: () => void
   openSettings: () => void
   readWebsites?: (options?: { probe?: boolean }) => Promise<WebsitesSnapshot>
+  ensureWebsiteForward?: (args: { host: string; url: string }) => Promise<WebsiteForwardResult>
   onWindowCloseRequested: (callback: (data: { isQuitting: boolean }) => void) => () => void
   confirmWindowClose: () => void
   /** The user kept the window after a close request, which also cancels a pending quit. */

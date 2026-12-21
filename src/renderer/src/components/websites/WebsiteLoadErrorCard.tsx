@@ -1,6 +1,7 @@
 import { Check, Copy, ExternalLink, Globe, RefreshCw, Server } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { Website } from './website-registry'
+import { maskUrlSecrets } from './WebsiteRow'
 
 export type WebsiteLoadError = {
   code: number
@@ -34,7 +35,7 @@ export function WebsiteLoadErrorCard({
           <h3 className="text-sm font-semibold">无法加载 {site.name}</h3>
         </div>
         <p className="font-mono text-2xs text-muted-foreground">
-          {site.url} · {error.description} ({error.code})
+          {maskUrlSecrets(site.url)} · {error.description} ({error.code})
         </p>
         <p className="text-xs text-muted-foreground">{site.routeDetail}</p>
         {site.sshForwardCommand ? (

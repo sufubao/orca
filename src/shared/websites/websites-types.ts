@@ -38,3 +38,19 @@ export type WebsitesSnapshot = {
   browserPartition?: string
   websites: WebsiteEntry[]
 }
+
+export type WebsiteForwardResult =
+  | {
+      ok: true
+      localUrl: string
+      localPort: number
+      remotePort: number
+      host: string
+      reused: boolean
+    }
+  | {
+      ok: false
+      error: string
+      remotePort?: number
+      host: string
+    }

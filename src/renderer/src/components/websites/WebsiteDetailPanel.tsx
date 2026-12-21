@@ -16,6 +16,18 @@ type WebviewNode = HTMLElement & {
   getURL?: () => string
 }
 
+function needsAutoForward(site: Website): boolean {
+  if (site.host !== 'H39') {
+    return false
+  }
+  try {
+    const parsed = new URL(site.url)
+    return parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost'
+  } catch {
+    return false
+  }
+}
+
 export function WebsiteDetailPanel({
   site,
   websites,
@@ -28,6 +40,9 @@ export function WebsiteDetailPanel({
   onSelect: (site: Website) => void
 }): React.JSX.Element {
   const webviewRef = useRef<WebviewNode | null>(null)
+  const [resolvedUrl, setResolvedUrl] = useState<string | null>(null)
+  const [tunnelLabel, setTunnelLabel] = useState<string | null>(null)
+  const [forwarding, setForwarding] = useState(false)
   const [currentUrl, setCurrentUrl] = useState('')
   const [loading, setLoading] = useState(false)
   const [canGoBack, setCanGoBack] = useState(false)
@@ -37,16 +52,70 @@ export function WebsiteDetailPanel({
   const [reloadNonce, setReloadNonce] = useState(0)
 
   useEffect(() => {
-    setCurrentUrl(site?.url ?? '')
     setLoadError(null)
     setCanGoBack(false)
     setCanGoForward(false)
-    setLoading(Boolean(site && browserPartition))
-  }, [browserPartition, site?.id, site?.url])
+    setTunnelLabel(null)
+    if (!site) {
+      setResolvedUrl(null)
+      setCurrentUrl('')
+      setForwarding(false)
+      setLoading(false)
+      return
+    }
+    if (!needsAutoForward(site) || !window.api?.ui?.ensureWebsiteForward) {
+      setResolvedUrl(site.url)
+      setCurrentUrl(site.url)
+      setForwarding(false)
+      setLoading(Boolean(browserPartition))
+      return
+    }
+
+    let cancelled = false
+    setResolvedUrl(null)
+    setCurrentUrl(site.url)
+    setForwarding(true)
+    setLoading(true)
+    void window.api.ui
+      .ensureWebsiteForward({ host: site.host, url: site.url })
+      .then((res) => {
+        if (cancelled) {
+          return
+        }
+        setForwarding(false)
+        if (res.ok) {
+          setResolvedUrl(res.localUrl)
+          setCurrentUrl(res.localUrl)
+          setTunnelLabel(
+            res.localPort === res.remotePort
+              ? `SSH :${res.remotePort}`
+              : `SSH :${res.localPort}→:${res.remotePort}`
+          )
+        } else {
+          setLoading(false)
+          setLoadError({ code: -1, description: res.error })
+        }
+      })
+      .catch((err: unknown) => {
+        if (cancelled) {
+          return
+        }
+        setForwarding(false)
+        setLoading(false)
+        setLoadError({
+          code: -1,
+          description: err instanceof Error ? err.message : 'SSH 端口转发失败'
+        })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [browserPartition, reloadNonce, site?.id, site?.url])
 
   useEffect(() => {
     const view = webviewRef.current
-    if (!view || !site) {
+    if (!view || !site || !resolvedUrl) {
       return
     }
     const syncNav = (): void => {
@@ -99,7 +168,7 @@ export function WebsiteDetailPanel({
       view.removeEventListener('did-navigate-in-page', onNavigate)
       view.removeEventListener('did-fail-load', onFail)
     }
-  }, [browserPartition, reloadNonce, site?.id])
+  }, [browserPartition, reloadNonce, resolvedUrl, site?.id])
 
   if (!site) {
     return <WebsiteOverview websites={websites} onSelect={onSelect} />
@@ -117,19 +186,19 @@ export function WebsiteDetailPanel({
 
   const handleReload = (): void => {
     setLoadError(null)
-    if (webviewRef.current?.reload && !loadError) {
+    if (webviewRef.current?.reload && !loadError && resolvedUrl) {
       webviewRef.current.reload()
       return
     }
     setReloadNonce((n) => n + 1)
   }
 
+  const targetUrl = currentUrl || resolvedUrl || site.url
   const openExternal = async (): Promise<void> => {
-    const target = currentUrl || site.url
     try {
-      await window.api.shell.openUrl(target)
+      await window.api.shell.openUrl(targetUrl)
     } catch {
-      window.open(target, '_blank', 'noopener,noreferrer')
+      window.open(targetUrl, '_blank', 'noopener,noreferrer')
     }
   }
 
@@ -143,11 +212,7 @@ export function WebsiteDetailPanel({
     try {
       const { openWorkspaceBrowserTab } =
         await import('@/lib/browser/workspace/workspace-browser-tab-open')
-      await openWorkspaceBrowserTab({
-        workspaceId,
-        url: currentUrl || site.url,
-        intent: { kind: 'url' }
-      })
+      await openWorkspaceBrowserTab({ workspaceId, url: targetUrl, intent: { kind: 'url' } })
     } catch {
       // Ignore if workspace has no managed browser.
     }
@@ -157,15 +222,16 @@ export function WebsiteDetailPanel({
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
       <WebsiteDetailToolbar
         site={site}
-        currentUrl={currentUrl}
-        loading={loading}
+        currentUrl={targetUrl}
+        tunnelLabel={tunnelLabel}
+        loading={loading || forwarding}
         canGoBack={canGoBack}
         canGoForward={canGoForward}
         copiedKey={copiedKey}
         onBack={() => webviewRef.current?.goBack?.()}
         onForward={() => webviewRef.current?.goForward?.()}
         onReload={handleReload}
-        onCopyUrl={() => void copyText('url', currentUrl || site.url)}
+        onCopyUrl={() => void copyText('url', targetUrl)}
         onCopySsh={() => void copyText('ssh', site.sshForwardCommand ?? '')}
         onOpenWorkspace={() => void openInWorkspace()}
         onOpenExternal={() => void openExternal()}
@@ -177,19 +243,24 @@ export function WebsiteDetailPanel({
         <span className="min-w-0 flex-1 truncate">{site.routeDetail}</span>
       </div>
       <div className="relative flex min-h-0 flex-1 flex-col bg-background">
-        {browserPartition ? (
+        {forwarding ? (
+          <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
+            <LoaderCircle className="size-4 animate-spin text-primary" aria-hidden />
+            正在自动建立 {site.host} SSH 端口映射...
+          </div>
+        ) : browserPartition && resolvedUrl ? (
           <webview
-            key={`${site.id}-${reloadNonce}`}
+            key={`${site.id}-${resolvedUrl}-${reloadNonce}`}
             ref={(el) => {
               webviewRef.current = el as WebviewNode | null
             }}
             partition={browserPartition}
             webpreferences={ORCA_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE}
-            src={site.url}
+            src={resolvedUrl}
             title={site.name}
             className="flex min-h-0 w-full flex-1 border-0 bg-background"
           />
-        ) : (
+        ) : loadError ? null : (
           <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin" aria-hidden />
             正在初始化内嵌浏览器...

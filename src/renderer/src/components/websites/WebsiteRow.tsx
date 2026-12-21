@@ -43,6 +43,20 @@ export function rowOriginLabel(site: Website): string {
   return ORIGIN_LABEL[site.origin]
 }
 
+export function maskUrlSecrets(urlStr: string): string {
+  try {
+    const parsed = new URL(urlStr)
+    for (const key of ['token', 'key', 'secret', 'password']) {
+      if (parsed.searchParams.has(key)) {
+        parsed.searchParams.set(key, '••••')
+      }
+    }
+    return parsed.toString()
+  } catch {
+    return urlStr.replace(/([?&](?:token|key|secret|password)=)[^&]+/gi, '$1••••')
+  }
+}
+
 function compactEndpoint(urlStr: string): string {
   try {
     const parsed = new URL(urlStr)

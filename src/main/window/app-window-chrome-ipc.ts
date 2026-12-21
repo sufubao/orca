@@ -150,4 +150,16 @@ export function ensureAppWindowChromeIpcInstalled(): void {
     }
     return { ...snapshot, browserPartition }
   })
+
+  ipcMain.removeHandler?.('websites:ensureForward')
+  ipcMain.handle('websites:ensureForward', async (event, args: { host?: string; url?: string }) => {
+    if (!fullSenderWindow(event)) {
+      return { ok: false, error: '无权调用', host: '' }
+    }
+    const { ensureWebsitePortForward } = await import('./websites-port-forward')
+    return ensureWebsitePortForward({
+      host: typeof args?.host === 'string' ? args.host : '',
+      url: typeof args?.url === 'string' ? args.url : ''
+    })
+  })
 }
