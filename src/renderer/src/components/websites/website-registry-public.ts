@@ -21,9 +21,9 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     host: '39.107.124.47',
     origin: 'local',
     category: '服务',
-    state: 'online',
-    description: 'CLIProxyAPI 服务入口',
-    routeDetail: '39 本机 · cliproxyapi.service (*:8317)'
+    state: 'degraded',
+    description: 'CLIProxyAPI 服务入口（已停用）',
+    routeDetail: '39 本机 · cliproxyapi.service（2026-12-21 已 stop & disable，:8317 已关闭）'
   },
   {
     id: 'horizon',
@@ -121,8 +121,9 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     origin: 'local',
     category: '服务',
     state: 'degraded',
-    description: 'XY 网关入口（仅暴露 /v1、/o、/api/order、/healthz）',
-    routeDetail: '39 本机 · nginx → 127.0.0.1:18081（当前未监听）'
+    description: 'XY 网关入口（已停用）',
+    routeDetail:
+      '39 本机 · xy-gateway.service & zz-xy-gateway.conf（2026-12-21 已 stop & disable，:18080/:18081 已关闭）'
   },
 
   // === 39.107.124.47: 混合架构（本机静态 + SSH 中转后端） ===
