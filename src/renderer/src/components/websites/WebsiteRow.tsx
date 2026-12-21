@@ -1,8 +1,5 @@
-import { useState } from 'react'
-import { ArrowLeftRight, Check, Copy, Globe, Server } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/store'
+import { cn } from '@/lib/class-names'
 import type { Website, WebsiteOrigin, WebsiteState } from './website-registry'
 
 export const STATE_LABEL: Record<WebsiteState, string> = {
@@ -12,23 +9,31 @@ export const STATE_LABEL: Record<WebsiteState, string> = {
   unknown: '未检查'
 }
 
-const STATE_VARIANT: Record<WebsiteState, 'success' | 'warning' | 'secondary' | 'outline'> = {
-  online: 'success',
-  auth: 'warning',
-  degraded: 'secondary',
-  unknown: 'outline'
-}
+export const STATE_VARIANT: Record<WebsiteState, 'success' | 'warning' | 'secondary' | 'outline'> =
+  {
+    online: 'success',
+    auth: 'warning',
+    degraded: 'secondary',
+    unknown: 'outline'
+  }
 
 export const ORIGIN_LABEL: Record<WebsiteOrigin, string> = {
-  local: '本机服务',
+  local: '本机',
   'ssh-relay': 'SSH 中转',
   hybrid: '混合'
 }
 
-const ORIGIN_VARIANT: Record<WebsiteOrigin, 'compactOutline' | 'warning' | 'hostContext'> = {
+export const ORIGIN_VARIANT: Record<WebsiteOrigin, 'compactOutline' | 'warning' | 'hostContext'> = {
   local: 'compactOutline',
   'ssh-relay': 'warning',
   hybrid: 'hostContext'
+}
+
+const DOT_CLASS: Record<WebsiteState, string> = {
+  online: 'bg-status-success',
+  auth: 'bg-status-warning-text',
+  degraded: 'bg-muted-foreground/50',
+  unknown: 'bg-border'
 }
 
 export function rowOriginLabel(site: Website): string {
@@ -38,97 +43,64 @@ export function rowOriginLabel(site: Website): string {
   return ORIGIN_LABEL[site.origin]
 }
 
-export function WebsiteRow({ site }: { site: Website }): React.JSX.Element {
-  const [copied, setCopied] = useState(false)
-
-  const open = async (): Promise<void> => {
-    const state = useAppStore.getState()
-    const workspaceId = state.activeWorktreeId
-    if (!workspaceId) {
-      return
+function compactEndpoint(urlStr: string): string {
+  try {
+    const parsed = new URL(urlStr)
+    const path = parsed.pathname === '/' ? '' : parsed.pathname
+    const port = parsed.port ? `:${parsed.port}` : ''
+    if (parsed.hostname === '127.0.0.1') {
+      return `127.0.0.1${port}${path}`
     }
-
-    // Return to the workspace surface first so the managed browser tab renders in the center pane.
-    state.closeWebsitesPage()
-    try {
-      const { openWorkspaceBrowserTab } =
-        await import('@/lib/browser/workspace/workspace-browser-tab-open')
-      await openWorkspaceBrowserTab({
-        workspaceId,
-        url: site.url,
-        intent: { kind: 'url' }
-      })
-    } catch {
-      // A site may be offline or the active workspace may not expose a managed browser.
-    }
+    return `${port || parsed.hostname}${path || '/'}`
+  } catch {
+    return urlStr
   }
+}
 
-  const copyForward = async (event: React.MouseEvent<HTMLButtonElement>): Promise<void> => {
-    event.stopPropagation()
-    if (!site.sshForwardCommand) {
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(site.sshForwardCommand)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    } catch {
-      // Ignore clipboard failures in restricted environments.
-    }
-  }
-
-  const RowIcon =
-    site.origin === 'ssh-relay' ? ArrowLeftRight : site.host === 'H39' ? Server : Globe
-
+export function WebsiteRow({
+  site,
+  selected,
+  onSelect
+}: {
+  site: Website
+  selected: boolean
+  onSelect: (site: Website) => void
+}): React.JSX.Element {
   return (
-    <div className="group flex min-h-12 w-full items-center gap-2 border-b border-border/60 px-(--rail-page-gutter) py-2.5 transition-colors hover:bg-accent/45">
-      <button
-        type="button"
-        onClick={open}
-        className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`打开 ${site.name}`}
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-          <RowIcon className="size-3.5" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{site.name}</span>
-          <span className="block truncate text-xs text-muted-foreground">{site.url}</span>
-          <span className="block truncate text-2xs text-muted-foreground/80">
-            {site.routeDetail}
+    <button
+      type="button"
+      onClick={() => onSelect(site)}
+      aria-current={selected ? 'true' : undefined}
+      aria-label={`打开 ${site.name}`}
+      data-website-id={site.id}
+      className={cn(
+        'group flex w-full items-start gap-2.5 border-b border-border/50 border-l-2 px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        selected
+          ? 'border-l-primary bg-accent/80 text-accent-foreground'
+          : 'border-l-transparent hover:bg-accent/45'
+      )}
+    >
+      <span
+        className={cn('mt-1.5 size-2 shrink-0 rounded-full', DOT_CLASS[site.state])}
+        title={STATE_LABEL[site.state]}
+        aria-hidden
+      />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
+          <span className="min-w-0 flex-1 truncate text-[13px] font-medium leading-tight">
+            {site.name}
           </span>
-        </span>
-      </button>
-      <div className="flex shrink-0 items-center gap-1.5">
-        {site.liveStatusText ? (
-          <Badge variant="compactMuted" className="shrink-0 text-2xs">
-            {site.liveStatusText}
+          <Badge variant={ORIGIN_VARIANT[site.origin]} className="h-4 shrink-0 px-1.5 text-3xs">
+            {rowOriginLabel(site)}
           </Badge>
-        ) : null}
-        <Badge variant={ORIGIN_VARIANT[site.origin]} className="shrink-0 text-2xs">
-          {rowOriginLabel(site)}
-        </Badge>
-        <Badge variant={STATE_VARIANT[site.state]} className="shrink-0 text-2xs">
-          {STATE_LABEL[site.state]}
-        </Badge>
-        {site.sshForwardCommand ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={copyForward}
-            title={`复制 SSH 端口转发命令：${site.sshForwardCommand}`}
-            aria-label={`复制 ${site.name} 的 SSH 端口转发命令`}
-            className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
-          >
-            {copied ? (
-              <Check className="size-3.5 text-status-success" aria-hidden />
-            ) : (
-              <Copy className="size-3.5" aria-hidden />
-            )}
-          </Button>
-        ) : null}
-      </div>
-    </div>
+        </span>
+        <span className="mt-1 flex items-center gap-1.5 text-2xs text-muted-foreground">
+          <span className="min-w-0 flex-1 truncate font-mono">{compactEndpoint(site.url)}</span>
+          {site.liveStatusText ? (
+            <span className="shrink-0 truncate text-3xs opacity-80">{site.liveStatusText}</span>
+          ) : null}
+        </span>
+      </span>
+    </button>
   )
 }

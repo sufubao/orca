@@ -35,5 +35,6 @@ export type WebsitesSnapshot = {
   checkedAt: number
   probed: boolean
   probeError?: string
+  browserPartition?: string
   websites: WebsiteEntry[]
 }
