@@ -23,12 +23,14 @@ const DESTINATION_VISIBLE: Record<
   artifacts: shouldShowArtifactsButton,
   skills: shouldShowSkillsButton,
   plugins: shouldShowPluginsRailPage,
-  mobile: shouldShowMobileButton
+  mobile: shouldShowMobileButton,
+  websites: () => true
 }
 
 // The settings Settings' "Show … button" switches write, so Customize persists through the same path.
 const DESTINATION_SETTING: Record<
   AppRailDestinationId,
+  | null
   | 'showTasksButton'
   | 'showAutomationsButton'
   | 'showArtifactsButton'
@@ -41,12 +43,14 @@ const DESTINATION_SETTING: Record<
   artifacts: 'showArtifactsButton',
   skills: 'showSkillsButton',
   plugins: 'showPluginsButton',
-  mobile: 'showMobileButton'
+  mobile: 'showMobileButton',
+  websites: null
 }
 
 /** Show or hide a rail page. Like Settings' switch, hiding the current page leaves it open; only the button goes. */
 export function setRailDestinationShown(id: AppRailDestinationId, shown: boolean): void {
-  appStoreActions.updateAppRailPreferences({ [DESTINATION_SETTING[id]]: shown })
+  const setting = DESTINATION_SETTING[id]
+  if (setting) appStoreActions.updateAppRailPreferences({ [setting]: shown })
 }
 
 const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> = {
@@ -55,7 +59,8 @@ const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> 
   artifacts: (state) => state.openArtifactsPage(),
   skills: (state) => state.openSkillsPage(),
   plugins: (state) => state.openPluginsPage(),
-  mobile: (state) => state.openMobilePage()
+  mobile: (state) => state.openMobilePage(),
+  websites: (state) => state.openWebsitesPage()
 }
 
 function isRailDestinationId(value: string): value is AppRailDestinationId {
@@ -70,7 +75,9 @@ export function isRailDestinationShown(
     return false
   }
   return (
-    s.appRailPreview?.preferences[DESTINATION_SETTING[id]] ?? DESTINATION_VISIBLE[id](s.settings)
+    DESTINATION_SETTING[id] === null
+      ? DESTINATION_VISIBLE[id](s.settings)
+      : (s.appRailPreview?.preferences[DESTINATION_SETTING[id]] ?? DESTINATION_VISIBLE[id](s.settings))
   )
 }
 

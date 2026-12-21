@@ -193,6 +193,21 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
+    openWebsitesPage: () => {
+      if (!isMainWindow()) {
+        routeAppViewToMainWindow({ view: 'websites' })
+        return
+      }
+      set((state) => ({
+        activeView: 'websites',
+        previousViewBeforeWebsites:
+          state.activeView === 'websites' ? state.previousViewBeforeWebsites : state.activeView
+      }))
+    },
+    closeWebsitesPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeWebsites
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }

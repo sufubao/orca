@@ -17,6 +17,7 @@ const APP_RAIL_ITEM_IDS = [
   'skills',
   'plugins',
   'mobile',
+  'websites',
   'customize',
   'more',
   'workspaceBoard',

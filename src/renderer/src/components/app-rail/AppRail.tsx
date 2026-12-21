@@ -5,6 +5,7 @@ import {
   BookOpen,
   CalendarClock,
   Files,
+  Globe,
   List,
   PanelLeftDashed,
   Smartphone
@@ -254,6 +255,8 @@ export function AppRail({
         return t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')
       case 'mobile':
         return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')
+      case 'websites':
+        return '互联网'
     }
   }
   const destinationIcon = (
@@ -276,11 +279,16 @@ export function AppRail({
         return <Blocks {...props} />
       case 'mobile':
         return <Smartphone {...props} />
+      case 'websites':
+        return <Globe {...props} />
     }
   }
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
   const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.filter(
-    (id) => (id !== 'plugins' || !isWebClientLocation()) && (id !== 'skills' || skillsPageAvailable)
+    (id) =>
+      id !== 'websites' &&
+      (id !== 'plugins' || !isWebClientLocation()) &&
+      (id !== 'skills' || skillsPageAvailable)
   ).map((id) => ({
     id,
     label: destinationLabel(id),
