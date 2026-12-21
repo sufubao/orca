@@ -3,6 +3,7 @@ import { MAIN_WINDOW_KEY } from '../../shared/window-ownership/window-claims'
 import { windowOfSender, type AppWindowEntry } from './app-window-registry'
 import { syncWindowChrome } from './main-window/main-window-visual-lifecycle'
 import type { TitleBarOverlayColors } from './presentation/window-title-bar-overlay'
+import { readWebsitesSnapshot } from './websites-registry-ipc'
 
 let installed = false
 let openSettingsHandler: (() => void) | null = null
@@ -125,5 +126,19 @@ export function ensureAppWindowChromeIpcInstalled(): void {
   ipcMain.handle('window:isMaximized', (event): boolean => {
     const entry = fullSenderWindow(event)
     return entry !== null && entry.window.isMaximized()
+  })
+
+  ipcMain.removeHandler?.('websites:read')
+  ipcMain.handle('websites:read', async (event, options?: { probe?: boolean }) => {
+    if (!fullSenderWindow(event)) {
+      return {
+        sourcePath: '',
+        sourceExists: false,
+        checkedAt: Date.now(),
+        probed: false,
+        websites: []
+      }
+    }
+    return readWebsitesSnapshot({ probe: options?.probe === true })
   })
 }

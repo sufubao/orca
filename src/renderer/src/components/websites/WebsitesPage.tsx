@@ -1,163 +1,67 @@
-import { useMemo, useState } from 'react'
-import { ArrowLeftRight, Check, Copy, Globe, Search, Server } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Globe, RefreshCw, Search, Server } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { RailPage, RailPageBody } from '@/components/rail-page/RailPage'
 import { RailPageHeader } from '@/components/rail-page/RailPageHeader'
-import { useAppStore } from '@/store'
 import {
   H39_WEBSITES,
   WEBSITE_HOST_META,
   WEBSITE_HOST_ORDER,
   type Website,
   type WebsiteHost,
-  type WebsiteOrigin,
-  type WebsiteState
+  type WebsiteOrigin
 } from './website-registry'
-
-const STATE_LABEL: Record<WebsiteState, string> = {
-  online: '可访问',
-  auth: '需要登录',
-  degraded: '可能离线',
-  unknown: '未检查'
-}
-
-const STATE_VARIANT: Record<WebsiteState, 'success' | 'warning' | 'secondary' | 'outline'> = {
-  online: 'success',
-  auth: 'warning',
-  degraded: 'secondary',
-  unknown: 'outline'
-}
-
-const ORIGIN_LABEL: Record<WebsiteOrigin, string> = {
-  local: '本机服务',
-  'ssh-relay': 'SSH 中转',
-  hybrid: '混合'
-}
-
-const ORIGIN_VARIANT: Record<WebsiteOrigin, 'compactOutline' | 'warning' | 'hostContext'> = {
-  local: 'compactOutline',
-  'ssh-relay': 'warning',
-  hybrid: 'hostContext'
-}
-
-function rowOriginLabel(site: Website): string {
-  if (site.origin === 'local') {
-    return site.host === '39.107.124.47' ? '39 本机' : 'H39 本机'
-  }
-  return ORIGIN_LABEL[site.origin]
-}
-
-function WebsiteRow({ site }: { site: Website }): React.JSX.Element {
-  const [copied, setCopied] = useState(false)
-
-  const open = async (): Promise<void> => {
-    const state = useAppStore.getState()
-    const workspaceId = state.activeWorktreeId
-    if (!workspaceId) {
-      return
-    }
-
-    // Return to the workspace surface first so the managed browser tab renders in the center pane.
-    state.closeWebsitesPage()
-    try {
-      const { openWorkspaceBrowserTab } =
-        await import('@/lib/browser/workspace/workspace-browser-tab-open')
-      await openWorkspaceBrowserTab({
-        workspaceId,
-        url: site.url,
-        intent: { kind: 'url' }
-      })
-    } catch {
-      // A site may be offline or the active workspace may not expose a managed browser.
-    }
-  }
-
-  const copyForward = async (event: React.MouseEvent<HTMLButtonElement>): Promise<void> => {
-    event.stopPropagation()
-    if (!site.sshForwardCommand) {
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(site.sshForwardCommand)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    } catch {
-      // Ignore clipboard failures in restricted environments.
-    }
-  }
-
-  const RowIcon =
-    site.origin === 'ssh-relay' ? ArrowLeftRight : site.host === 'H39' ? Server : Globe
-
-  return (
-    <div className="group flex min-h-12 w-full items-center gap-2 border-b border-border/60 px-(--rail-page-gutter) py-2.5 transition-colors hover:bg-accent/45">
-      <button
-        type="button"
-        onClick={open}
-        className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`打开 ${site.name}`}
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-          <RowIcon className="size-3.5" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{site.name}</span>
-          <span className="block truncate text-xs text-muted-foreground">{site.url}</span>
-          <span className="block truncate text-2xs text-muted-foreground/80">
-            {site.routeDetail}
-          </span>
-        </span>
-      </button>
-      <div className="flex shrink-0 items-center gap-1.5">
-        <Badge variant={ORIGIN_VARIANT[site.origin]} className="shrink-0 text-2xs">
-          {rowOriginLabel(site)}
-        </Badge>
-        <Badge variant={STATE_VARIANT[site.state]} className="shrink-0 text-2xs">
-          {STATE_LABEL[site.state]}
-        </Badge>
-        {site.sshForwardCommand ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={copyForward}
-            title={`复制 SSH 端口转发命令：${site.sshForwardCommand}`}
-            aria-label={`复制 ${site.name} 的 SSH 端口转发命令`}
-            className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
-          >
-            {copied ? (
-              <Check className="size-3.5 text-status-success" aria-hidden />
-            ) : (
-              <Copy className="size-3.5" aria-hidden />
-            )}
-          </Button>
-        ) : null}
-      </div>
-    </div>
-  )
-}
+import { ORIGIN_LABEL, rowOriginLabel, STATE_LABEL, WebsiteRow } from './WebsiteRow'
 
 export default function WebsitesPage(): React.JSX.Element {
+  const [websites, setWebsites] = useState<readonly Website[]>(H39_WEBSITES)
+  const [sourceExists, setSourceExists] = useState<boolean>(false)
+  const [checkedAt, setCheckedAt] = useState<number | null>(null)
+  const [probeError, setProbeError] = useState<string | undefined>(undefined)
+  const [refreshing, setRefreshing] = useState<boolean>(false)
   const [query, setQuery] = useState('')
   const [hostFilter, setHostFilter] = useState<'all' | WebsiteHost>('all')
   const [originFilter, setOriginFilter] = useState<'all' | WebsiteOrigin>('all')
+
+  const refresh = useCallback(async (probe: boolean): Promise<void> => {
+    const readWebsites = window.api?.ui?.readWebsites
+    if (!readWebsites) {
+      return
+    }
+    setRefreshing(true)
+    try {
+      const snapshot = await readWebsites({ probe })
+      setSourceExists(snapshot.sourceExists)
+      setCheckedAt(snapshot.checkedAt)
+      setProbeError(snapshot.probeError)
+      if (snapshot.sourceExists && snapshot.websites.length > 0) {
+        setWebsites(snapshot.websites)
+      }
+    } finally {
+      setRefreshing(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void refresh(true)
+  }, [refresh])
 
   const hostCounts = useMemo(() => {
     const counts: Record<WebsiteHost, number> = {
       '39.107.124.47': 0,
       H39: 0
     }
-    for (const site of H39_WEBSITES) {
+    for (const site of websites) {
       counts[site.host] += 1
     }
     return counts
-  }, [])
+  }, [websites])
 
   const originCounts = useMemo(() => {
     const base =
-      hostFilter === 'all' ? H39_WEBSITES : H39_WEBSITES.filter((site) => site.host === hostFilter)
+      hostFilter === 'all' ? websites : websites.filter((site) => site.host === hostFilter)
     const counts: Record<WebsiteOrigin, number> = {
       local: 0,
       'ssh-relay': 0,
@@ -167,11 +71,11 @@ export default function WebsitesPage(): React.JSX.Element {
       counts[site.origin] += 1
     }
     return counts
-  }, [hostFilter])
+  }, [hostFilter, websites])
 
   const normalizedQuery = query.trim().toLocaleLowerCase()
   const filtered = useMemo(() => {
-    return H39_WEBSITES.filter((site) => {
+    return websites.filter((site) => {
       if (hostFilter !== 'all' && site.host !== hostFilter) {
         return false
       }
@@ -188,6 +92,7 @@ export default function WebsitesPage(): React.JSX.Element {
         site.category,
         site.description ?? '',
         site.routeDetail,
+        site.liveStatusText ?? '',
         ORIGIN_LABEL[site.origin],
         rowOriginLabel(site),
         STATE_LABEL[site.state]
@@ -196,7 +101,7 @@ export default function WebsitesPage(): React.JSX.Element {
         .toLocaleLowerCase()
         .includes(normalizedQuery)
     })
-  }, [hostFilter, normalizedQuery, originFilter])
+  }, [hostFilter, normalizedQuery, originFilter, websites])
 
   const groupedByHost = useMemo(() => {
     const hosts = new Map<WebsiteHost, Map<string, Website[]>>()
@@ -216,12 +121,30 @@ export default function WebsitesPage(): React.JSX.Element {
     return hosts
   }, [filtered])
 
+  const checkedTimeLabel = checkedAt
+    ? new Date(checkedAt).toLocaleTimeString('zh-CN', { hour12: false })
+    : '未探测'
+  const headerMeta = `${sourceExists ? '~/.orca/websites.json' : '内置默认'} · 上次刷新 ${checkedTimeLabel}`
+
   return (
     <RailPage>
       <RailPageHeader
         title="互联网"
         count={filtered.length}
-        meta={`共 ${H39_WEBSITES.length} 项 · 39.107.124.47 (${hostCounts['39.107.124.47']}) / H39 (${hostCounts.H39})`}
+        meta={headerMeta}
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 gap-1.5 px-2.5 text-xs"
+            disabled={refreshing}
+            onClick={() => void refresh(true)}
+          >
+            <RefreshCw className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
+            {refreshing ? '探测中...' : '刷新'}
+          </Button>
+        }
       />
       <div className="flex shrink-0 flex-col gap-2.5 border-b border-border px-(--rail-page-gutter) py-3">
         <div className="flex items-center gap-2">
@@ -252,7 +175,7 @@ export default function WebsitesPage(): React.JSX.Element {
             className="h-7 px-2.5 text-xs"
             onClick={() => setHostFilter('all')}
           >
-            全部机器 · {H39_WEBSITES.length}
+            全部机器 · {websites.length}
           </Button>
           {WEBSITE_HOST_ORDER.map((host) => (
             <Button
@@ -304,6 +227,9 @@ export default function WebsitesPage(): React.JSX.Element {
             混合 · {originCounts.hybrid}
           </Button>
         </div>
+        {probeError ? (
+          <p className="text-2xs text-status-warning-text">H39 端口探测失败：{probeError}</p>
+        ) : null}
       </div>
       <RailPageBody className="scrollbar-sleek overflow-y-auto">
         <div className="flex flex-col py-3">
@@ -347,10 +273,9 @@ export default function WebsitesPage(): React.JSX.Element {
             <div className="py-16 text-center text-sm text-muted-foreground">没有匹配的服务</div>
           ) : null}
           <p className="px-(--rail-page-gutter) pt-2 text-xs text-muted-foreground">
-            快照于 2026-12-21 实测自 <code className="rounded bg-muted px-1">39.107.124.47</code>
-            （nginx / systemd / Docker / sshd 反向隧道）与{' '}
-            <code className="rounded bg-muted px-1">H39</code>
-            （ss / systemd / ps）。H39 本地 127.0.0.1 服务可点击右侧复制按钮获取 SSH 端口转发命令。
+            动态读取 <code className="rounded bg-muted px-1">~/.orca/websites.json</code>
+            （缺失时回退内置默认），点击「刷新」实时探测 39.107.124.47 HTTP/HTTPS 状态及 H39{' '}
+            <code className="rounded bg-muted px-1">ss -lnt</code> 监听端口，无需重启 Orca。
           </p>
         </div>
       </RailPageBody>

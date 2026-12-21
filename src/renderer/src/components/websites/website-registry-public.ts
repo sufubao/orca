@@ -76,9 +76,9 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     host: '39.107.124.47',
     origin: 'local',
     category: '工具',
-    state: 'online',
-    description: 'Hanhua 客户门户与工具入口',
-    routeDetail: '39 本机 · hanhua-portal.service (0.0.0.0:8088)'
+    state: 'degraded',
+    description: 'Hanhua 客户门户与工具入口（已停用）',
+    routeDetail: '39 本机 · hanhua-portal.service（2026-12-21 已 stop & disable，:8088 已关闭）'
   },
   {
     id: 'service-portal',
@@ -87,9 +87,10 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     host: '39.107.124.47',
     origin: 'local',
     category: '工具',
-    state: 'online',
-    description: '服务门户与 Codex Usage API 网关',
-    routeDetail: '39 本机 · codex-usage-gateway.service (0.0.0.0:13888)'
+    state: 'degraded',
+    description: '服务门户与 Codex Usage API 网关（已停用）',
+    routeDetail:
+      '39 本机 · codex-usage-gateway.service（2026-12-21 已 stop & disable，:13888 已关闭）'
   },
   {
     id: 'human-review',
@@ -146,9 +147,9 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     host: '39.107.124.47',
     origin: 'hybrid',
     category: '应用',
-    state: 'auth',
-    description: 'Nova PowerPoint Web Add-in（需授权访问路径）',
-    routeDetail: '39 静态 /srv/nova-web/current + 后端 → 127.0.0.1:5228（当前未监听）'
+    state: 'degraded',
+    description: 'Nova PowerPoint Web Add-in（已停用）',
+    routeDetail: '39 本机 · nova.conf 5227 server 块已移除（保留 80 ACME，:5227 已关闭）'
   },
 
   // === 39.107.124.47: SSH 反向隧道中转 ===
@@ -159,9 +160,9 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     host: '39.107.124.47',
     origin: 'ssh-relay',
     category: '工具',
-    state: 'online',
-    description: 'Herdr 主 Web UI',
-    routeDetail: 'SSH 中转 · nginx:2039 → sshd:17317 ← H39 127.0.0.1:7317 (herdr-web-tunnel)'
+    state: 'degraded',
+    description: 'Herdr 主 Web UI（公网入口已停用）',
+    routeDetail: 'SSH 中转 · zz-herdr-web-ui.conf 与 herdr-web-tunnel 已停用（H39:7317 本地仍在线）'
   },
   {
     id: 'orca-relay',
@@ -172,7 +173,8 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     category: '服务',
     state: 'online',
     description: 'Orca 远程配对与移动入口（根路径 404，需配对路径）',
-    routeDetail: 'SSH 中转 · nginx:4568 → sshd:6768 ← H39:6769（另有一条 sshd:16769 隧道）'
+    routeDetail: 'SSH 中转 · nginx:4568 → sshd:6768 ← H39:6769（另有一条 sshd:16769 隧道）',
+    expectedStatuses: [404]
   },
   {
     id: 'story-atelier',
@@ -182,8 +184,8 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     origin: 'ssh-relay',
     category: '应用',
     state: 'degraded',
-    description: '故事工作台（默认 443 根站点）',
-    routeDetail: 'SSH 中转 · nginx:443 → sshd:18791（sshd 在线，但 H39:8791 当前未监听）'
+    description: '故事工作台（已停用）',
+    routeDetail: 'SSH 中转 · nginx 443 location / 返回 404，H39 story-atelier 及隧道已 disable'
   },
   {
     id: 'herdr-legacy',
@@ -193,8 +195,8 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     origin: 'ssh-relay',
     category: '工具',
     state: 'degraded',
-    description: 'Herdr 兼容入口',
-    routeDetail: 'SSH 中转 · nginx:2033 → 127.0.0.1:27317（当前隧道未连接）'
+    description: 'Herdr 兼容入口（已停用）',
+    routeDetail: 'SSH 中转 · zz-herdr-web-ui-2033.conf 已停用（:2033 已关闭）'
   },
   {
     id: 'deepseek-harness',

@@ -254,6 +254,7 @@ export const uiClipboardAndWindowControlsApi = {
   openSettings: (): void => {
     ipcRenderer.send('ui:open-settings')
   },
+  readWebsites: (options?: { probe?: boolean }) => ipcRenderer.invoke('websites:read', options),
   onWindowCloseRequested: (callback: (data: { isQuitting: boolean }) => void): (() => void) => {
     const listener = (
       _event: Electron.IpcRendererEvent,
