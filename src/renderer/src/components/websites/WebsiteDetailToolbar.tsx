@@ -13,6 +13,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { Website } from './website-registry'
 import {
+  EncryptedUrlBadge,
+  hasUrlSecret,
   maskUrlSecrets,
   ORIGIN_VARIANT,
   rowOriginLabel,
@@ -87,6 +89,7 @@ export function WebsiteDetailToolbar({
         )}
       </Button>
       <div className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-muted/35 px-2.5">
+        {hasUrlSecret(site.url) || hasUrlSecret(currentUrl) ? <EncryptedUrlBadge /> : null}
         <span className="min-w-0 flex-1 truncate font-mono text-xs">
           {maskUrlSecrets(currentUrl || site.url)}
         </span>
@@ -110,7 +113,9 @@ export function WebsiteDetailToolbar({
         variant="ghost"
         size="icon-toolbar"
         onClick={onCopyUrl}
-        title="复制当前 URL"
+        title={
+          hasUrlSecret(currentUrl || site.url) ? '复制完整加密 URL（含 token）' : '复制当前 URL'
+        }
         aria-label="复制当前 URL"
       >
         {copiedKey === 'url' ? (

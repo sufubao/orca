@@ -1,7 +1,15 @@
 import { Globe, Server } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import type { Website } from './website-registry'
-import { ORIGIN_VARIANT, rowOriginLabel, STATE_LABEL, STATE_VARIANT } from './WebsiteRow'
+import {
+  EncryptedUrlBadge,
+  hasUrlSecret,
+  maskUrlSecrets,
+  ORIGIN_VARIANT,
+  rowOriginLabel,
+  STATE_LABEL,
+  STATE_VARIANT
+} from './WebsiteRow'
 
 export function WebsiteOverview({
   websites,
@@ -11,7 +19,7 @@ export function WebsiteOverview({
   onSelect: (site: Website) => void
 }): React.JSX.Element {
   const onlineCount = websites.filter((s) => s.state === 'online').length
-  const authCount = websites.filter((s) => s.state === 'auth').length
+  const encryptedCount = websites.filter((s) => hasUrlSecret(s.url)).length
   const publicSites = websites.filter((s) => s.host === '39.107.124.47')
   const h39Sites = websites.filter((s) => s.host === 'H39')
 
@@ -36,9 +44,9 @@ export function WebsiteOverview({
             </div>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 px-3.5 py-2.5">
-            <div className="text-2xs text-muted-foreground">需要登录</div>
+            <div className="text-2xs text-muted-foreground">加密 URL（带 token）</div>
             <div className="mt-0.5 text-lg font-semibold tabular-nums text-status-warning-text">
-              {authCount}
+              {encryptedCount}
             </div>
           </div>
           <div className="rounded-lg border border-border bg-muted/20 px-3.5 py-2.5">
@@ -64,6 +72,7 @@ export function WebsiteOverview({
                 >
                   <div className="flex items-center gap-2">
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{site.name}</span>
+                    {hasUrlSecret(site.url) ? <EncryptedUrlBadge /> : null}
                     <Badge variant={ORIGIN_VARIANT[site.origin]} className="text-3xs">
                       {rowOriginLabel(site)}
                     </Badge>
@@ -72,7 +81,7 @@ export function WebsiteOverview({
                     </Badge>
                   </div>
                   <div className="truncate font-mono text-2xs text-muted-foreground">
-                    {site.url}
+                    {maskUrlSecrets(site.url)}
                   </div>
                   <div className="line-clamp-2 text-2xs text-muted-foreground/85">
                     {site.routeDetail}
@@ -98,12 +107,13 @@ export function WebsiteOverview({
                 >
                   <div className="flex items-center gap-2">
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{site.name}</span>
+                    {hasUrlSecret(site.url) ? <EncryptedUrlBadge /> : null}
                     <Badge variant={STATE_VARIANT[site.state]} className="text-3xs">
                       {STATE_LABEL[site.state]}
                     </Badge>
                   </div>
                   <div className="truncate font-mono text-2xs text-muted-foreground">
-                    {site.url}
+                    {maskUrlSecrets(site.url)}
                   </div>
                   <div className="line-clamp-2 text-2xs text-muted-foreground/85">
                     {site.routeDetail}

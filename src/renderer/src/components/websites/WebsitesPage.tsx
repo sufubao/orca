@@ -11,7 +11,7 @@ import {
   type WebsiteHost,
   type WebsiteOrigin
 } from './website-registry'
-import { ORIGIN_LABEL, rowOriginLabel, STATE_LABEL, WebsiteRow } from './WebsiteRow'
+import { hasUrlSecret, ORIGIN_LABEL, rowOriginLabel, STATE_LABEL, WebsiteRow } from './WebsiteRow'
 import { WebsiteDetailPanel } from './WebsiteDetailPanel'
 
 export default function WebsitesPage(): React.JSX.Element {
@@ -25,6 +25,7 @@ export default function WebsitesPage(): React.JSX.Element {
   const [query, setQuery] = useState('')
   const [hostFilter, setHostFilter] = useState<'all' | WebsiteHost>('all')
   const [originFilter, setOriginFilter] = useState<'all' | WebsiteOrigin>('all')
+  const [encryptedOnly, setEncryptedOnly] = useState(false)
 
   const refresh = useCallback(async (probe: boolean): Promise<void> => {
     const readWebsites = window.api?.ui?.readWebsites
@@ -81,6 +82,9 @@ export default function WebsitesPage(): React.JSX.Element {
       if (originFilter !== 'all' && site.origin !== originFilter) {
         return false
       }
+      if (encryptedOnly && !hasUrlSecret(site.url)) {
+        return false
+      }
       if (!normalizedQuery) {
         return true
       }
@@ -100,7 +104,7 @@ export default function WebsitesPage(): React.JSX.Element {
         .toLocaleLowerCase()
         .includes(normalizedQuery)
     })
-  }, [hostFilter, normalizedQuery, originFilter, websites])
+  }, [encryptedOnly, hostFilter, normalizedQuery, originFilter, websites])
 
   const groupedByHost = useMemo(() => {
     const map = new Map<WebsiteHost, Website[]>()
@@ -210,6 +214,15 @@ export default function WebsitesPage(): React.JSX.Element {
                   {label}
                 </Button>
               ))}
+              <Button
+                type="button"
+                variant={encryptedOnly ? 'outline' : 'ghost'}
+                size="sm"
+                className="h-6 px-2 text-2xs"
+                onClick={() => setEncryptedOnly((v) => !v)}
+              >
+                加密URL
+              </Button>
             </div>
             {probeError ? (
               <p className="text-3xs text-status-warning-text">H39 探测失败：{probeError}</p>
