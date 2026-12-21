@@ -32,9 +32,9 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     host: '39.107.124.47',
     origin: 'local',
     category: '应用',
-    state: 'auth',
-    description: 'Horizon 静态站和 AI 对话',
-    routeDetail: '39 本机 · horizon-web.service (0.0.0.0:8080)'
+    state: 'degraded',
+    description: 'Horizon 静态站和 AI 对话（已停用）',
+    routeDetail: '39 本机 · horizon-web.service（2026-12-21 已 stop & disable，:8080 已关闭）'
   },
   {
     id: 'techbrief',
@@ -43,9 +43,9 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     host: '39.107.124.47',
     origin: 'local',
     category: '应用',
-    state: 'online',
-    description: 'TechBrief Web 服务',
-    routeDetail: '39 本机 · techbrief.service (0.0.0.0:9000)'
+    state: 'degraded',
+    description: 'TechBrief Web 服务（已停用）',
+    routeDetail: '39 本机 · techbrief.service（2026-12-21 已 stop & disable，:9000 已关闭）'
   },
   {
     id: 'x2v-frontend',
@@ -54,9 +54,9 @@ export const PUBLIC_39_WEBSITES: readonly Website[] = [
     host: '39.107.124.47',
     origin: 'local',
     category: '应用',
-    state: 'online',
-    description: 'LightX2V 独立前端',
-    routeDetail: '39 本机 · x2v-frontend.service (0.0.0.0:16661)'
+    state: 'degraded',
+    description: 'LightX2V 独立前端（已停用）',
+    routeDetail: '39 本机 · x2v-frontend.service（2026-12-21 已 stop & disable，:16661 已关闭）'
   },
   {
     id: 'xiaokao-parent',
