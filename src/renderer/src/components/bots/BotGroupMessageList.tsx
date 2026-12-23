@@ -253,8 +253,8 @@ export function BotGroupMessageList({
               <div
                 className={
                   item.index < messages.length - 1
-                    ? 'space-y-5 pb-6 empty:hidden'
-                    : 'space-y-5 empty:hidden'
+                    ? 'space-y-2 pb-4 empty:hidden'
+                    : 'space-y-2 empty:hidden'
                 }
               >
                 {message.detached ? null : ownerRows.has(message.id) ? (
@@ -265,7 +265,7 @@ export function BotGroupMessageList({
                     runtimeContext={roomContext?.runtimeContext ?? null}
                     onScrollMessageToTop={scrollMessageToTop}
                   />
-                ) : message.fromItems && message.turns.length === 1 ? null : (
+                ) : message.turns.length === 1 ? null : (
                   <BotGroupPeerRequestLine message={message} />
                 )}
                 {message.turns.map((turn) => (
@@ -275,7 +275,11 @@ export function BotGroupMessageList({
                     groupId={groupId}
                     threadId={threadId}
                     turn={turn}
-                    line={message.fromItems && message.turns.length === 1 ? message : undefined}
+                    line={
+                      !message.detached && !ownerRows.has(message.id) && message.turns.length === 1
+                        ? message
+                        : undefined
+                    }
                     detached={message.detached}
                     tabId={tabId}
                     isVisible={isVisible}

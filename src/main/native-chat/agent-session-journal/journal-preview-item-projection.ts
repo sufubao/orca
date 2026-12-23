@@ -141,6 +141,7 @@ function skeletonBody(body: AgentJournalItemBody): AgentJournalItemBody {
     case 'automation-run-not-started':
     case 'automation-saved':
     case 'bot-item-note':
+    case 'bot-owner-report':
     case 'tool-added':
     case 'wait-ended':
       // Orca's cards have no preview: `JournalItemKindsSelection` keeps them out of preview visits.

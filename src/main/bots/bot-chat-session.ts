@@ -9,13 +9,19 @@ import {
   newChatPermissionMode
 } from '../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { Bot } from '../../shared/bot-types'
-import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { botHomeRootOf, type BotHomeHost } from './bot-home-chat-name'
+<<<<<<< HEAD
 import { botHomeOfChat } from './bot-conversation-acts-for'
 import { botHome, botHomeActsFor, botHomeKey, type BotHomeOf } from '../../shared/bots/bot-home-of'
 import { botHomeLifecycle, type BotHomeHandover } from './bot-home-lifecycle'
 import type { ChatStatusLineHost } from './bot-chat-status-line'
 import { botStructuredHost, requireStructuredHost } from './bot-structured-host'
+=======
+import { botHome, botHomeKey, type BotHomeOf } from '../../shared/bots/bot-home-of'
+import { botHomeLifecycle } from './bot-home-lifecycle'
+export { BOT_CREATED_KICKOFF } from '../../shared/bot-created-kickoff'
+import { botStructuredHost } from './bot-structured-host'
+>>>>>>> bb446cba3e (fork(chat): add T3 Obsidian layout, bot comm view, and owner reports)
 export { requireStructuredHost } from './bot-structured-host'
 import {
   botMessageBody,
@@ -33,22 +39,13 @@ import { createBackgroundStructuredAgentSession } from '../runtime/rpc/methods/s
 import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
 import type { StructuredAgentSessionCloseOutcome } from '../runtime/agent-session/lifecycle/structured-agent-session-close'
 import type { BotController } from './bot-controller'
-import {
-  botWorkspaceSelector,
-  closeReplacedBotChat,
-  dropReplacedChatMail,
-  handOverReplacedBotChatRuns,
-  isBotSessionThreadLinked
-} from './bot-chat-replacement'
+import { routeInternalBotTurn, type BotWorkChatHooks } from './bot-work-session'
+import { botWorkspaceSelector } from './bot-chat-replacement'
 export { botOnAgent, botWorkspaceSelector, closeBotSession } from './bot-chat-replacement'
 import type { QueuedCarryHost } from './bot-chat-queued-carry'
 import { botStartOptions } from './bot-start-options'
 import { BotSessionRefusedError } from './bot-session-refused-error'
-import {
-  showBotSessionTab,
-  syncBotSessionTabSnapshot,
-  type BotSessionTabHost
-} from './bot-session-tab-show'
+import type { BotSessionTabHost } from './bot-session-tab-show'
 import { supportedStructuredSeedOptions } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 
 export type BotChatHost = StructuredAgentTurnHost &
@@ -64,6 +61,7 @@ export type BotChatDependencies = BotHomeHandover & {
   /** Creates `sessionId` at rest, with its tab, in the agent's home, acting for the Home's person; its
    *  first message starts it. */
   createChat: (bot: Bot, sessionId: string, of: BotHomeOf) => Promise<void>
+  workHooks?: BotWorkChatHooks
   /** Shows the owner's Home tab again if it was closed. */
   showTab: (bot: Bot, sessionId: string) => Promise<void>
   /** Whether the chat's tab is the one the agent's home has active. */
@@ -196,6 +194,16 @@ export function botChatSessions(deps: BotChatDependencies) {
     from?: BotChatSender,
     run?: BotRunFields
   ): Promise<Delivered> =>
+    routeInternalBotTurn(
+      deps.workHooks,
+      requireBot,
+      deliverUnderLock,
+      botId,
+      of,
+      text,
+      from,
+      run
+    ) ??
     deliverUnderLock(homeLockKey(botId, of), botId, async (host, bot, admitting) =>
       deliver(host, admitting, botId, await open(host, bot, of), text, from, run)
     )
@@ -323,36 +331,4 @@ export async function startBotSession(
   return sessionId
 }
 
-export function runtimeBotChats(runtime: OrcaRuntimeService) {
-  return botChatSessions({
-    bots: runtime.bots,
-    host: () => requireStructuredHost(runtime),
-    moveRunChat: (run, from, to) => runtime.moveAutomationRunChat(run, from, to),
-    createChat: async (bot, sessionId, of) => {
-      await startBotSession(runtime, bot, {
-        sessionId,
-        actsFor: { actsFor: botHomeActsFor(bot, of) }
-      })
-    },
-    showTab: (bot, sessionId) => showBotSessionTab(runtime, bot, sessionId),
-    isTabActive: (bot, sessionId) =>
-      runtime.isActiveStructuredAgentSessionTab(
-        folderWorkspaceKey(bot.folderWorkspaceId),
-        sessionId
-      ),
-    activateTab: async (bot, sessionId) => {
-      await showBotSessionTab(runtime, bot, sessionId, { activate: true })
-      runtime.focusLaunchedChatInHostWindow(folderWorkspaceKey(bot.folderWorkspaceId), sessionId, {
-        inPlace: true
-      })
-    },
-    syncVisibleTab: (host, bot, sessionId) =>
-      syncBotSessionTabSnapshot(runtime, host, bot, sessionId),
-    closeChat: (sessionId) => closeReplacedBotChat(runtime, sessionId),
-    handOverRuns: (bot, of, replaced, next) =>
-      handOverReplacedBotChatRuns(runtime, bot, replaced, next, of),
-    dropUnreadMail: (bot, replaced) => dropReplacedChatMail(runtime, bot.id, replaced),
-    isThreadLinked: (sessionId) => isBotSessionThreadLinked(runtime, sessionId),
-    homeOfChat: (bot, sessionId) => botHomeOfChat(runtime, bot, sessionId)
-  })
-}
+export { buildRuntimeBotChats as runtimeBotChats } from './bot-chat-runtime'

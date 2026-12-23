@@ -2,8 +2,10 @@ import {
   completePluginAppThemeTokens,
   type PluginThemeTokenColorRule
 } from '../plugins/artifacts/plugin-theme-artifact'
+import { createT3ObsidianTheme } from './t3-obsidian-theme'
 
 export type BuiltinAppThemeId =
+  | 'builtin:t3-obsidian'
   | 'builtin:obsidian-dark'
   | 'builtin:warm-charcoal'
   | 'builtin:daylight-crystal'
@@ -62,6 +64,7 @@ const WARM_LIGHT_SYNTAX: PluginThemeTokenColorRule[] = [
 ]
 
 export const BUILTIN_APP_THEMES: readonly BuiltinAppTheme[] = [
+  createT3ObsidianTheme(DARK_SYNTAX),
   {
     id: 'builtin:obsidian-dark',
     revision: '1',

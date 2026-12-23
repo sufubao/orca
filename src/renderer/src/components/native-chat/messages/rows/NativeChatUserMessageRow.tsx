@@ -178,7 +178,6 @@ export function NativeChatUserMessageRow({
       // Read by the context menu: only rows showing the hover copy or rewind offer them there.
       data-native-chat-message-id={markdown ? message.id : undefined}
       data-native-chat-message-author={from ? undefined : 'user'}
-      data-native-chat-user-row={from ? undefined : ''}
       // Read by the context menu, so it offers Reply only where the row's own Reply shows.
       data-native-chat-reply-unavailable={from || replyable ? undefined : ''}
       data-native-chat-rewind-item={rewind && !sending ? message.id : undefined}

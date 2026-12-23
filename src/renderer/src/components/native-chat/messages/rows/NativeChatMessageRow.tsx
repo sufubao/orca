@@ -22,6 +22,7 @@ import { NativeChatAutomationResultRow } from '../../automation-run/NativeChatAu
 import { NativeChatWaitEndedRow, NativeChatWaitRow } from '../../automation-run/NativeChatWaitRow'
 import { NativeChatAutomationSavedRow } from '../../automation-run/NativeChatAutomationSavedRow'
 import { NativeChatBotItemNoteRow } from '../../bot-items/NativeChatBotItemNoteRow'
+import { NativeChatBotOwnerReportCard } from '../../bot-comm/NativeChatBotOwnerReportCard'
 import { NativeChatBotItemStatusRow } from '../../bot-items/NativeChatBotItemStatusRow'
 import { NativeChatBotNeedsYouCards } from '../../bot-items/NativeChatBotNeedsYouCard'
 import { isAgentOwnItemStatusNote } from '../../../../../../shared/bots/bot-item-note'
@@ -236,6 +237,14 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
           timestamp={message.timestamp}
           disclosureId={message.id}
         />
+      </div>
+    )
+  }
+
+  if (message.botOwnerReport) {
+    return (
+      <div ref={rowRef} data-native-chat-message-id={message.id}>
+        <NativeChatBotOwnerReportCard report={message.botOwnerReport} />
       </div>
     )
   }

@@ -58,6 +58,7 @@ import { NativeChatPullRequestChangeContext } from './tools/pull-requests/Native
 import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-transcript-tail-row'
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
+import { useBotCommFilteredSlots } from './bot-comm/filter-bot-comm-slots'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
 
@@ -195,7 +196,7 @@ export function NativeChatMessageList({
   })
   useNativeChatSideChatForkPointReport(forkPoint)
   // A message waiting behind the live turn draws after that turn's live activity, not inside it.
-  const { slots, waitingSlots } = useMemo(
+  const { slots: rawSlots, waitingSlots: rawWaitingSlots } = useMemo(
     () =>
       splitNativeChatSlotsWaitingBehindLiveTurn(
         allSlots,
@@ -205,6 +206,11 @@ export function NativeChatMessageList({
         { latestTurn, ...hostWork }
       ),
     [allSlots, journalItems, stopping, journalSubmissions, latestTurn, hostWork]
+  )
+  const { slots, waitingSlots } = useBotCommFilteredSlots(
+    rawSlots,
+    rawWaitingSlots,
+    botHome !== undefined || turnBot !== undefined
   )
   const navigationRequest = useNativeChatNavigationRequest(slots, transcriptKey, isVisible)
   const newRows = useNativeChatNewRowsMarker(

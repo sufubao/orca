@@ -57,15 +57,17 @@ export type NativeChatGlobalSettings = {
   nativeChatComposerDetails?: boolean
   /** The chat header's Continue in terminal button; off for new profiles, on for older ones. */
   nativeChatContinueInTerminalButton?: boolean
-  /** Antigravity 2.x minimalist chat layout & surfaces; absent means on. */
-  nativeChatAntigravityLayout?: boolean
+  /** Chat presentation preset; absent defaults to 't3code'. */
+  nativeChatLayout?: NativeChatLayout
 }
 
-/** Only explicit OFF restores the default Orca chat layout. */
-export function nativeChatUsesAntigravityLayout(
-  settings: { readonly nativeChatAntigravityLayout?: unknown } | null | undefined
+export type NativeChatLayout = 'default' | 't3code'
+
+/** Resolves whether the T3 Code presentation layer is active (default: on). */
+export function nativeChatUsesT3Layout(
+  settings: { readonly nativeChatLayout?: unknown } | null | undefined
 ): boolean {
-  return settings?.nativeChatAntigravityLayout !== false
+  return settings?.nativeChatLayout !== 'default'
 }
 
 /** Not written into default settings, so flipping this reaches everyone who never chose. */

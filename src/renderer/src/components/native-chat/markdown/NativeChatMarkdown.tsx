@@ -58,6 +58,8 @@ import type { SlackPeople } from '../../../../../shared/connectors/slack-message
 import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
 import { renderNativeChatFindDrawnSource } from '../viewport/find/NativeChatFindDrawnSource'
+import { useT3ChatLayout } from '../t3code/t3-chat-layout-context'
+import { T3_MARKDOWN_COMPONENTS } from '../t3code/t3-markdown-components'
 import './native-chat-markdown.css'
 
 /** Existing words stay opaque when a reply first starts growing. */
@@ -356,29 +358,32 @@ export function NativeChatMarkdown({
   // A Slack message's drawn form has its tokens drawn already.
   const chatSlackPeople = useContext(NativeChatSlackPeopleContext)
   const slackPeople = slackMentions ? null : chatSlackPeople
-  const extension = useMemo(
-    () =>
-      createNativeChatImageExtension(
-        visualExtension,
-        onLinkClick,
-        mentionNames,
-        everyone,
-        slackMentions,
-        slackPeople,
-        renderImages,
-        variant === 'document'
-      ),
-    [
-      everyone,
-      mentionNames,
+  const t3Layout = useT3ChatLayout()
+  const extension = useMemo(() => {
+    const base = createNativeChatImageExtension(
+      visualExtension,
       onLinkClick,
-      renderImages,
+      mentionNames,
+      everyone,
       slackMentions,
       slackPeople,
-      variant,
-      visualExtension
-    ]
-  )
+      renderImages,
+      variant === 'document'
+    )
+    return t3Layout
+      ? { ...base, components: { ...base.components, ...T3_MARKDOWN_COMPONENTS } }
+      : base
+  }, [
+    everyone,
+    mentionNames,
+    onLinkClick,
+    renderImages,
+    slackMentions,
+    slackPeople,
+    t3Layout,
+    variant,
+    visualExtension
+  ])
   const fileLinkExists = useNativeChatFileLinkExists(
     linkifyFilePaths && onLinkClick !== undefined,
     streaming

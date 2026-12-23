@@ -241,6 +241,10 @@ export const BotSchema = lazyZodSchema(() =>
     sidebarOrder: z.number().int().nonnegative().optional(),
     /** The bot's Chat, its one ongoing conversation; null until first opened. */
     chatSessionId: z.string().min(1).nullable().default(null),
+    /** Dedicated background work session for peer handoffs, automations, and internal runs. */
+    workSessionId: z.string().min(1).nullable().optional().catch(undefined),
+    /** The agent that owns workSessionId; recreated when the bot switches agents. */
+    workSessionAgent: z.enum(BOT_AGENTS).optional().catch(undefined),
     /** When chatSessionId became its Chat; its row line leaves out what finished before. Older hosts drop it. */
     chatStartedAt: z.number().optional().catch(undefined),
     /** The agent its Chat belongs to; an in-chat harness switch never changes it. Older hosts drop it. */

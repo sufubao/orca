@@ -38,6 +38,13 @@ All UI work — layout, color, typography, spacing, component selection, UX beha
 - Screenshot presentational components without Electron: `pnpm fixtures:shot <id>` ([fixtures](docs/agents-md-refs/component-fixtures.md)).
 - Screenshots/GIFs: dev build with seeded data, fixtures or mockups only; never real data.
 
+# macOS Local Builds
+
+- This machine is Apple silicon. Build and package macOS locally for `arm64` only. Do not build universal or `x86_64` native helpers.
+- For Swift helpers, use the Homebrew Swift toolchain at `/opt/homebrew/opt/swift/bin` with `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk`, and pass `--single-arch` where the helper script supports it.
+- Package the local app with the arm64 target, for example `pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --arm64 --dir`.
+- After finishing a feature or fix and passing relevant checks/build, directly repackage, install, and restart `/Applications/Orca.app` without asking first: run `ORCA_FORK_BUILD=1 ~/.local/bin/orca-ship --pack-only --no-install`, then launch a detached `nohup bash -c 'sleep 2 && ORCA_FORK_BUILD=1 ~/.local/bin/orca-ship --install-only --repo /Users/sufubao/Code/orca-fork' </dev/null >/tmp/orca-ship-install.log 2>&1 &`.
+
 # Code Style
 
 ## Avoid Comments
@@ -65,4 +72,4 @@ If changing code around `git`, `gh`, source-control, or review behavior read [`d
 
 # Follow-up Prompts
 
-- After finishing edits, when asking the user whether to commit, repackage `/Applications/Orca.app`, push, or upgrade remote `orcad`, always invoke `ask_question` with actionable multiple-choice options instead of asking in plain text.
+- After finishing edits (and packaging/restarting `/Applications/Orca.app`), when asking the user whether to commit, push, or upgrade remote `orcad`, always invoke `ask_question` with actionable multiple-choice options instead of asking in plain text.

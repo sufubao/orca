@@ -1251,9 +1251,10 @@
         "modeReplace": "Replace",
         "modeBilingual": "Bilingual"
       },
-      "antigravityLayout": {
-        "title": "Antigravity 1:1 chat layout",
-        "description": "Use Antigravity 2.x minimalist spacing, left-aligned user cards, vertical tool timelines, compact diff bars, and a floating rounded composer."
+      "t3Layout": {
+        "group": "Chat theme",
+        "label": "T3 Code layout",
+        "description": "Uses the neutral T3 Code obsidian palette, borderless hairline tables, compact bubbles and calm inline code."
       }
     },
     "terminal": {
@@ -1504,6 +1505,7 @@
       },
       "presets": {
         "heading": "Presets",
+        "t3Obsidian": "T3 Obsidian",
         "obsidianDark": "Obsidian Dark",
         "warmCharcoal": "Warm Charcoal",
         "daylightCrystal": "Daylight Crystal",

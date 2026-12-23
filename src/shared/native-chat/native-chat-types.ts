@@ -42,6 +42,7 @@ import type { AgentMessageSource } from '../agent-session/journal/agent-session-
 import type { ConnectorMessageAsker } from '../connector-message-asker'
 import type { PersonTypist } from '../agent-session/journal/agent-journal-typed-by'
 import type { BotItemNoteItem, BotItemNoteView } from '../bots/bot-item-note'
+import type { BotOwnerReportItem } from '../bots/bot-owner-report'
 import type { BotContextNote } from '../bots/bot-context-note'
 import type { AutomationResultNote } from '../bots/bot-automation-result-note'
 
@@ -326,6 +327,7 @@ export type NativeChatMessage = NativeChatJournalRowFields & {
   automationRunNotStarted?: AutomationRunNotStartedRow
   /** Projected fact: item changes; drawn as one quiet item line, or the owner's comment. */
   botItemNote?: BotItemNoteView
+  botOwnerReport?: BotOwnerReportItem
   /** On a creation fact: the agent was launched on its own, not started as a supervised worker. */
   agentHandoff?: true
   /** On a worker's creation fact: a message continued a finished worker, in its reopened conversation or a fresh one. */

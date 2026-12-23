@@ -12,8 +12,13 @@ import type { AutomationRunMessage } from './automations/automation-run-message'
 import type { BotRequestAsker } from './bots/bot-acts-for'
 import type { AgentSessionRefusalReference } from './agent-session/failures/agent-session-wire-refusals'
 import type { AgentJournalBotItemNoteItem } from './bots/bot-item-note'
+import type { AgentJournalBotOwnerReportItem } from './bots/bot-owner-report'
 
-export type { AgentJournalAgentHandoffItem, AgentJournalBotItemNoteItem }
+export type {
+  AgentJournalAgentHandoffItem,
+  AgentJournalBotItemNoteItem,
+  AgentJournalBotOwnerReportItem
+}
 
 /** Display-only creation fact; survives removal of the orchestration Task and Dispatch. */
 export type AgentJournalAgentStartItem = PublicAgentStartItem & {
@@ -77,3 +82,4 @@ export type AgentJournalOrcaCardItem =
   | AgentJournalWaitEndedItem
   | AgentJournalAutomationRunNotStartedItem
   | AgentJournalBotItemNoteItem
+  | AgentJournalBotOwnerReportItem

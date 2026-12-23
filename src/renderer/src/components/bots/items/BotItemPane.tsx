@@ -3,8 +3,8 @@
 // from anywhere in it; ⌥⌘↑ / ⌥⌘↓ step, even while typing. Typing or dictating anywhere in it goes to the
 // comment box. A step keeps focus on the arrow or the comment box it came from; offline only the item is off.
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
-import { ArrowLeft } from 'lucide-react'
+import { createPortal, flushSync } from 'react-dom'
+import { ArrowLeft, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useLatestHandler } from '@/lib/use-latest-handler'
@@ -169,35 +169,58 @@ export function BotItemPaneFrame({
       onStep={step}
     />
   ) : null
-  return (
+  const paneContent = (
     <div
-      ref={root}
-      data-bot-item-pane=""
-      tabIndex={-1}
-      className="@container/item-pane flex min-h-0 flex-1 flex-col pt-2 outline-none"
-      onKeyDown={(event) => handleBotItemPaneKeyDown(event, root.current, comment.current, onBack)}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-6 backdrop-blur-[2px]"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onBack()
+        }
+      }}
     >
-      <div className="flex items-center gap-1 px-3.5 pb-1 text-xs text-muted-foreground">
-        <Button variant="ghost" size="xs" onClick={onBack}>
-          <ArrowLeft />
-          {t('bots.items.tab', 'Home')}
-        </Button>
-        {owner ? (
-          <span className="flex min-w-0 items-center gap-1.5 px-1 text-foreground">
-            <BotAvatar bot={owner} className="size-4 shrink-0 rounded-full text-[9px]" />
-            <span className="min-w-0 truncate">{owner.name}</span>
-          </span>
-        ) : null}
-      </div>
-      {walk.failed ? <BotItemsReadFailed onRetry={walk.retry} closedPage /> : null}
-      <BotItemOfflineContext value={offline}>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {children({ comment, nav, onShown, onLoading })}
+      <div
+        ref={root}
+        data-bot-item-pane=""
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        className="@container/item-pane flex h-[min(88vh,920px)] w-[min(920px,calc(100vw-4rem))] min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-background pt-2 shadow-2xl outline-none"
+        onKeyDown={(event) =>
+          handleBotItemPaneKeyDown(event, root.current, comment.current, onBack)
+        }
+      >
+        <div className="flex items-center gap-1 border-b border-border/60 px-4 pb-2 text-xs text-muted-foreground">
+          <Button variant="ghost" size="xs" onClick={onBack}>
+            <ArrowLeft />
+            {t('bots.items.tab', 'Home')}
+          </Button>
+          {owner ? (
+            <span className="flex min-w-0 items-center gap-1.5 px-1 text-foreground">
+              <BotAvatar bot={owner} className="size-4 shrink-0 rounded-full text-[9px]" />
+              <span className="min-w-0 truncate">{owner.name}</span>
+            </span>
+          ) : null}
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            className="ml-auto"
+            aria-label={t('common.close', 'Close')}
+            onClick={onBack}
+          >
+            <X className="size-3.5" />
+          </Button>
         </div>
-      </BotItemOfflineContext>
-      <BotItemAnnouncer ref={announcer} />
+        {walk.failed ? <BotItemsReadFailed onRetry={walk.retry} closedPage /> : null}
+        <BotItemOfflineContext value={offline}>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            {children({ comment, nav, onShown, onLoading })}
+          </div>
+        </BotItemOfflineContext>
+        <BotItemAnnouncer ref={announcer} />
+      </div>
     </div>
   )
+  return typeof document === 'undefined' ? paneContent : createPortal(paneContent, document.body)
 }
 
 /** After a step that changed the item: focus the arrow or comment box it came from, else the pane. */

@@ -5,6 +5,7 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { salvagedOptional } from '../../validation/zod-salvage'
 import { botItemOwnerSchema } from '../../bots/bot-item-owner'
+import { botOwnerReportBodySchema } from '../../bots/bot-owner-report'
 
 const AutomationRef = lazyZodSchema(() => z.object({ id: z.string().min(1), name: z.string() }))
 
@@ -71,5 +72,6 @@ export const BOT_JOURNAL_ITEM_BODIES = [
       ),
       owner: salvagedOptional('owner', botItemOwnerSchema)
     })
-  )
+  ),
+  botOwnerReportBodySchema
 ] as const

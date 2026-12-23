@@ -190,7 +190,7 @@ export function NativeChatToolRun({
   }
 
   return (
-    <div data-native-chat-tool-run="" className={spacing}>
+    <div className={spacing}>
       {standaloneRows.length > 0 ? (
         <div className={cn(WORK_ROWS_CLASS, 'mb-2')}>{standaloneRows}</div>
       ) : null}

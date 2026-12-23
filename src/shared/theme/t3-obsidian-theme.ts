@@ -1,0 +1,60 @@
+import {
+  completePluginAppThemeTokens,
+  type PluginThemeTokenColorRule
+} from '../plugins/artifacts/plugin-theme-artifact'
+
+export function createT3ObsidianTheme(tokenColors: PluginThemeTokenColorRule[]) {
+  return {
+    id: 'builtin:t3-obsidian' as const,
+    revision: '1',
+    base: 'dark' as const,
+    label: 'T3 Obsidian',
+    labelKey: 'settings.appearance.presets.t3Obsidian',
+    background: '#0b0b0c',
+    accent: '#e4e4e7',
+    tokens: completePluginAppThemeTokens({
+      '--background': '#0b0b0c',
+      '--editor-surface': '#0e0e10',
+      '--foreground': '#e4e4e7',
+      '--card': '#121214',
+      '--card-foreground': '#e4e4e7',
+      '--popover': '#141416',
+      '--popover-foreground': '#e4e4e7',
+      '--primary': '#e4e4e7',
+      '--primary-foreground': '#0b0b0c',
+      '--secondary': '#18181b',
+      '--secondary-foreground': '#e4e4e7',
+      '--muted': '#141416',
+      '--muted-foreground': '#8f8f98',
+      '--accent': '#1c1c1f',
+      '--accent-foreground': '#f4f4f5',
+      '--border': '#232326',
+      '--floating-border': '#2c2c30',
+      '--input': '#232326',
+      '--ring': '#52525b',
+      '--sidebar': '#0f0f11',
+      '--sidebar-foreground': '#d4d4d8',
+      '--sidebar-accent': '#1b1b1e',
+      '--sidebar-accent-foreground': '#f4f4f5',
+      '--sidebar-border': '#1c1c1f',
+      '--tab-bar': '#09090a',
+      '--tab-active': '#141416',
+      '--tab-active-foreground': '#f4f4f5',
+      '--tab-inactive': '#09090a',
+      '--tab-inactive-foreground': '#71717a',
+      '--chat-user-message': '#1c1c1e',
+      '--chat-code-block': '#111113',
+      '--chat-inline-code': '#1d1d20',
+      '--chat-inline-code-foreground': '#e4e4e7',
+      '--chat-inline-code-border': '#1d1d20',
+      '--text-link': '#60a5fa',
+      '--editor-selection': '#27272a',
+      '--chart-1': '#60a5fa',
+      '--chart-2': '#4ade80',
+      '--chart-3': '#fbbf24',
+      '--chart-4': '#a78bfa',
+      '--chart-5': '#38bdf8'
+    }),
+    tokenColors
+  }
+}

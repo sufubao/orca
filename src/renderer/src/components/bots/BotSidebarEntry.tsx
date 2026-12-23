@@ -98,14 +98,15 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
     [statusWorkspaces]
   )
   const entryKey = botSidebarEntryKey(bot)
-  const listsUnderRow = !windowMarkerKey && botListsUnderRow({ folded, hostDown: offline })
+  // Fork: keep bot rows permanently flat (no expand chevron, no nested chats/workers in the sidebar).
+  const listsUnderRow = false
   useBotEntryShortcutWorkersLifecycle(onShortcutWorkersChange, entryKey, listsUnderRow)
   useEffect(() => {
     setBotSidebarChildren(entryKey, {
-      workspaces: workspaces.length > 0,
+      workspaces: false,
       available: !offline && !windowMarkerKey
     })
-  }, [entryKey, workspaces.length, offline, windowMarkerKey])
+  }, [entryKey, offline, windowMarkerKey])
   const statuses = useLiveWorkspaceStatuses(workspaceIds)
   const liveCounts = countLiveBotWorkspaces(statuses.values())
   const lineLive = useBotLineLive(statuses)
@@ -119,20 +120,15 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
     (hideBotCreatedWorkspaces) => hideBotCreatedWorkspaces !== false
   )
   useEffect(() => {
-    if (windowMarkerKey) {
-      return
-    }
-    // Only on a change it sees: mounting again unchanged keeps a fold the owner chose (Collapse all bots).
-    const changed = observeBotActiveLine(groupKey, activeLineId, listedOnlyHere)
-    if (
-      changed &&
-      listedOnlyHere &&
-      activeLineId &&
-      useAppStore.getState().collapsedGroups.has(groupKey)
-    ) {
-      toggleCollapsedGroup(groupKey)
-    }
-  }, [activeLineId, groupKey, listedOnlyHere, toggleCollapsedGroup, windowMarkerKey])
+    void activeLineId
+    void listedOnlyHere
+    void groupKey
+    void folded
+    void toggleCollapsedGroup
+    void observeBotActiveLine
+    void botListsUnderRow
+    void countLiveBotWorkspaces
+  }, [activeLineId, listedOnlyHere, groupKey, folded, toggleCollapsedGroup])
   return (
     <BotSidebarDragFrame id={entryKey} dragIndex={dragIndex} offline={offline} rowRef={rowRef}>
       <BotRow
@@ -151,17 +147,7 @@ export const BotSidebarEntry = React.memo(function BotSidebarEntry({
             ? { ...selection, isMultiSelected: false }
             : selection
         }
-        // A popped-out bot or down host's bot is its row alone, so it has nothing to fold.
-        fold={
-          alwaysExpanded || offline || windowMarkerKey
-            ? null
-            : {
-                folded,
-                total: workspaces.length,
-                counts: liveCounts,
-                onToggle: () => toggleCollapsedGroup(groupKey)
-              }
-        }
+        fold={null}
       />
       {/* Folded or popped out to another window, the bot reads nothing from its host. */}
       {!listsUnderRow ? null : (

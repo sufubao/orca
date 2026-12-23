@@ -5,9 +5,11 @@ import {
   normalizeSyntaxColorScheme,
   SyntaxColorSchemeContext
 } from '@/lib/syntax-highlighting/syntax-color-scheme'
-import { NATIVE_CHAT_APPEARANCE_ROOT_CLASS } from './appearance/native-chat-appearance-style'
+import './t3code/t3-chat.css'
+import { T3ChatLayoutContext } from './t3code/t3-chat-layout-context'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { nativeChatUsesAntigravityLayout } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { nativeChatUsesT3Layout } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { NATIVE_CHAT_APPEARANCE_ROOT_CLASS } from './appearance/native-chat-appearance-style'
 import { NativeChatFindBar } from './viewport/find/NativeChatFindBar'
 import {
   NativeChatFindQueryContext,
@@ -46,13 +48,13 @@ export function NativeChatSurface({
     closeLinkActions
   } = surface
   const syntaxColorScheme = normalizeSyntaxColorScheme(appearance.colorScheme)
-  const antigravityLayout = useAppStoreKey('settings', nativeChatUsesAntigravityLayout)
+  const t3Layout = useAppStoreKey('settings', nativeChatUsesT3Layout)
   return (
     <div
       ref={rootRef}
       data-native-chat-root="true"
       data-native-chat-working={working ? 'true' : 'false'}
-      data-native-chat-layout={antigravityLayout ? 'antigravity' : undefined}
+      data-native-chat-layout={t3Layout ? 't3code' : undefined}
       tabIndex={-1}
       {...dataAttributes}
       {...rootProps}
@@ -71,15 +73,19 @@ export function NativeChatSurface({
       style={appearance}
       data-native-chat-scheme={appearance.colorScheme}
     >
-      <SyntaxColorSchemeContext.Provider value={syntaxColorScheme}>
-        <NativeChatLinkProviders links={{ onLinkClick, openFile }}>
-          <NativeChatSessionHistoryScopeContext.Provider value={sessionHistory}>
-            <NativeChatFindQueryContext value={find.isOpen ? nativeChatFindQuery(find.query) : ''}>
-              {children}
-            </NativeChatFindQueryContext>
-          </NativeChatSessionHistoryScopeContext.Provider>
-        </NativeChatLinkProviders>
-      </SyntaxColorSchemeContext.Provider>
+      <T3ChatLayoutContext.Provider value={t3Layout}>
+        <SyntaxColorSchemeContext.Provider value={syntaxColorScheme}>
+          <NativeChatLinkProviders links={{ onLinkClick, openFile }}>
+            <NativeChatSessionHistoryScopeContext.Provider value={sessionHistory}>
+              <NativeChatFindQueryContext
+                value={find.isOpen ? nativeChatFindQuery(find.query) : ''}
+              >
+                {children}
+              </NativeChatFindQueryContext>
+            </NativeChatSessionHistoryScopeContext.Provider>
+          </NativeChatLinkProviders>
+        </SyntaxColorSchemeContext.Provider>
+      </T3ChatLayoutContext.Provider>
 
       {menu}
       <LinkActionPopover request={linkActionRequest} onClose={closeLinkActions} />

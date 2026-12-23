@@ -22,6 +22,7 @@ import {
   BotGroupUpdate
 } from '../bots/bot-group'
 import { BotOfferAnswerParams } from '../bots/bot-offer-answers'
+import { BotOwnerReportParams } from '../bots/bot-owner-report'
 import {
   BotShareProvisionPhoneParams,
   BotShareRevokePhoneParams,
@@ -1644,6 +1645,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.offer.reservation': BotOfferKey,
   'bots.offer.reserve': BotRemoteOfferReserve,
   'bots.offer.settle': BotRemoteOfferReceipt,
+  'bots.owner.report': BotOwnerReportParams,
   'bots.request.outcome': BotRequestOutcomeParams,
   'bots.roster': BotRoster,
   'bots.sendRunAgain': BotRunSendAgainParams,

@@ -1,0 +1,402 @@
+/* T3 Code presentation layer for Orca native chat.
+   Pairs with React component overrides in ./t3-markdown-components.tsx and ./T3ChatPrimitives.tsx.
+   Strictly scoped under [data-native-chat-layout='t3code'] so switching back to Orca Default
+   leaves zero visual side effects. */
+
+[data-native-chat-root][data-native-chat-layout='t3code'] {
+  /* True neutral obsidian T3 Code palette (dark mode default). */
+  --chat-canvas: #0b0b0c;
+  --chat-pane: #0b0b0c;
+  --background: #0b0b0c;
+  --foreground: #e4e4e7;
+  --muted-foreground: #8f8f98;
+  --border: rgb(255 255 255 / 0.08);
+  --chat-source-foreground: #e4e4e7;
+  --chat-foreground-strong: #f4f4f5;
+  --chat-foreground-muted: #9898a0;
+  --chat-foreground-faint: #71717a;
+  --chat-user-surface: #1c1c1e;
+  --chat-user-border: rgb(255 255 255 / 0.06);
+  --chat-code-surface: #111113;
+  --chat-code-border: rgb(255 255 255 / 0.08);
+  --chat-inline-code: transparent;
+  --chat-inline-code-surface: rgb(255 255 255 / 0.065);
+  --chat-inline-code-border: transparent;
+  --chat-inline-code-border-color: transparent;
+  --chat-inline-code-foreground: #e4e4e7;
+  --chat-composer-surface: #161618;
+  --chat-link: #60a5fa;
+
+  --t3-surface-1: #131315;
+  --t3-surface-hover: rgb(255 255 255 / 0.06);
+  --t3-user-bg: #1c1c1e;
+  --t3-code-bg: #111113;
+  --t3-code-header: #151517;
+  --t3-inline-code-bg: rgb(255 255 255 / 0.065);
+  --t3-inline-code-fg: #e4e4e7;
+  --t3-hairline: rgb(255 255 255 / 0.08);
+  --t3-hairline-strong: rgb(255 255 255 / 0.14);
+  --t3-focus-border: rgb(255 255 255 / 0.22);
+  --t3-guide-rail: rgb(255 255 255 / 0.1);
+  --t3-composer-bg: #161618;
+  --t3-composer-shadow: 0 12px 32px -20px rgb(0 0 0 / 0.72);
+  --t3-radius-card: 0.75rem;
+  --t3-radius-composer: 1rem;
+  --t3-radius-code: 0.625rem;
+  --t3-radius-pill: 0.45rem;
+
+  background-color: var(--chat-canvas);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-native-chat-scheme='light'] {
+  --chat-canvas: #ffffff;
+  --chat-pane: #ffffff;
+  --background: #ffffff;
+  --foreground: #27272a;
+  --muted-foreground: #52525b;
+  --border: rgb(0 0 0 / 0.08);
+  --chat-source-foreground: #27272a;
+  --chat-foreground-strong: #18181b;
+  --chat-foreground-muted: #52525b;
+  --chat-foreground-faint: #71717a;
+  --chat-user-surface: #f4f4f5;
+  --chat-user-border: rgb(0 0 0 / 0.06);
+  --chat-code-surface: #f7f7f8;
+  --chat-code-border: rgb(0 0 0 / 0.08);
+  --chat-inline-code: transparent;
+  --chat-inline-code-surface: rgb(0 0 0 / 0.055);
+  --chat-inline-code-border: transparent;
+  --chat-inline-code-border-color: transparent;
+  --chat-inline-code-foreground: #27272a;
+  --chat-composer-surface: #f7f7f8;
+  --chat-link: #2563eb;
+
+  --t3-surface-1: #f7f7f8;
+  --t3-surface-hover: rgb(0 0 0 / 0.045);
+  --t3-user-bg: #f4f4f5;
+  --t3-code-bg: #f7f7f8;
+  --t3-code-header: #f1f1f3;
+  --t3-inline-code-bg: rgb(0 0 0 / 0.055);
+  --t3-inline-code-fg: #27272a;
+  --t3-hairline: rgb(0 0 0 / 0.08);
+  --t3-hairline-strong: rgb(0 0 0 / 0.14);
+  --t3-focus-border: rgb(0 0 0 / 0.24);
+  --t3-guide-rail: rgb(0 0 0 / 0.12);
+  --t3-composer-bg: #f7f7f8;
+  --t3-composer-shadow: 0 10px 28px -18px rgb(15 23 42 / 0.14);
+
+  background-color: var(--chat-canvas);
+}
+
+/* Serene editorial column: hide dense right-hand message tick rail. */
+[data-native-chat-root][data-native-chat-layout='t3code'] .native-chat-transcript-inset {
+  padding-top: calc(var(--spacing) * 7.5);
+  padding-right: var(--chat-lane-start);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'] [data-native-chat-rail] {
+  visibility: hidden;
+  width: 0;
+  pointer-events: none;
+}
+
+/* Generous editorial vertical rhythm between turns. */
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-scroll]
+  > div
+  > .mx-auto.flex.w-full.flex-col {
+  gap: calc(var(--spacing) * 4);
+}
+
+/* Calm, borderless inline code chips (beats .native-chat-markdown code border). */
+[data-native-chat-root][data-native-chat-layout='t3code'] .native-chat-markdown :not(pre) > code {
+  border: 0;
+  border-radius: 0.3rem;
+  background: var(--t3-inline-code-bg);
+  color: var(--t3-inline-code-fg);
+  padding: 0.08em 0.32em;
+  font-size: 0.86em;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  .native-chat-markdown
+  a
+  :is(:not(pre) > code, strong) {
+  color: inherit;
+  background: transparent;
+  padding: 0;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  .native-chat-markdown
+  td
+  :not(pre)
+  > code {
+  background: color-mix(in srgb, var(--t3-inline-code-bg) 78%, transparent);
+  padding: 0.04em 0.25em;
+}
+
+/* Editorial prose rhythm. */
+[data-native-chat-root][data-native-chat-layout='t3code'] .native-chat-markdown.text-sm {
+  color: var(--chat-source-foreground);
+  line-height: max(var(--chat-prose-line-height, 1.5), 1.62);
+  letter-spacing: -0.004em;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'] .native-chat-markdown :is(h1, h2, h3) {
+  color: var(--chat-foreground-strong);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'] .native-chat-markdown :is(strong, b) {
+  color: var(--chat-foreground-strong);
+}
+
+/* Code blocks: recessed neutral canvas with crisp hairline header. */
+[data-native-chat-root][data-native-chat-layout='t3code'] [data-native-chat-code-block] {
+  border-radius: var(--t3-radius-code);
+  border: 1px solid var(--t3-hairline);
+  background-color: var(--t3-code-bg);
+  margin-block: 0.75rem;
+  overflow: hidden;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-code-block]
+  > div:first-child {
+  border-bottom: 1px solid var(--t3-hairline);
+  background-color: var(--t3-code-header);
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+}
+
+/* Quiet collapsed "Worked for Xs" and tool-run activity rows. */
+[data-native-chat-root][data-native-chat-layout='t3code']
+  :is([data-native-chat-tool-run], [data-native-chat-reasoning-row]) {
+  margin-block: 0.125rem;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'] [data-native-chat-reasoning-row] button {
+  color: var(--chat-foreground-muted);
+  border-radius: var(--t3-radius-pill);
+  padding-inline: 0.45rem;
+  margin-inline: -0.45rem;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-reasoning-row]
+  button:hover {
+  color: var(--chat-foreground-strong);
+  background-color: var(--t3-surface-hover);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'] [data-native-chat-reasoning-body],
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-tool-run]
+  [data-native-chat-tool-run-members] {
+  border-left: 1px solid var(--t3-guide-rail);
+  margin-left: 0.375rem;
+  padding-left: 0.875rem;
+}
+
+/* On-demand reply actions fade in quietly on hover or focus. */
+[data-native-chat-root][data-native-chat-layout='t3code'] [data-native-chat-reply-actions] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  .group:hover
+  [data-native-chat-reply-actions],
+[data-native-chat-root][data-native-chat-layout='t3code']
+  .group:focus-within
+  [data-native-chat-reply-actions],
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-reply-actions]:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Solid dock backdrop + top fade so scrolled text never bleeds under the Swarm/task tray. */
+[data-native-chat-root][data-native-chat-layout='t3code'] [data-native-chat-dock] {
+  position: relative;
+  z-index: 2;
+  background-color: var(--chat-canvas);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'] [data-native-chat-dock]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 2rem;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--chat-canvas), transparent);
+}
+
+/* Clean flat T3 Code composer dock with neutral hairline focus (no glowing ring). */
+[data-native-chat-root][data-native-chat-layout='t3code'] .native-chat-composer-card {
+  border-radius: var(--t3-radius-composer);
+  border: 1px solid var(--t3-hairline);
+  background-color: var(--t3-composer-bg);
+  box-shadow: var(--t3-composer-shadow);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'] .native-chat-composer-card:focus-within {
+  border-color: var(--t3-focus-border);
+  box-shadow: var(--t3-composer-shadow);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  .native-chat-composer-card
+  [data-native-chat-prompt-editor] {
+  line-height: 1.54;
+}
+
+/* Keep the composer's rounded top corners when a Swarm/task tray sits above it. */
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-composer-tray-stack]:has([data-composer-tray-row]):has(
+    + :is(
+      [data-native-chat-composer-scope],
+      [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+    )
+  )
+  .native-chat-composer-card,
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-composer-tray-stack]:has([data-composer-tray-row])
+  + :is(
+    [data-native-chat-composer-scope],
+    [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+  )
+  .native-chat-composer-card {
+  border-top-left-radius: var(--t3-radius-composer);
+  border-top-right-radius: var(--t3-radius-composer);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-composer-tray-stack]:has([data-composer-tray-row]) {
+  padding-bottom: calc(var(--spacing) * 1.75);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-composer-tray-stack]:has([data-composer-tray-row])
+  [data-native-chat-composer-tray-gutter] {
+  padding-top: calc(var(--spacing) * 1.5);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-composer-tray-stack]:has([data-composer-tray-row])
+  [data-native-chat-composer-tray-frame] {
+  border-radius: var(--t3-radius-card);
+  border: 1px solid var(--t3-hairline);
+  padding-bottom: 0;
+  margin-bottom: 0;
+  background-color: var(--t3-surface-1);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code']
+  [data-native-chat-composer-tray-frame]
+  [data-composer-tray-row] {
+  border-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-native-chat-root][data-native-chat-layout='t3code']
+    :is(
+      .native-chat-composer-card,
+      [data-native-chat-reply-actions],
+      [data-native-chat-reasoning-row] button
+    ) {
+    transition: none;
+  }
+}
+
+/* Bot group chat: calm, compact thread rhythm aligned with T3 Obsidian. */
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group] [data-group-turn] {
+  border-radius: var(--t3-radius-card);
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  transition: background-color 120ms ease;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group]
+  [data-group-turn]:not([data-group-turn-quiet]):hover {
+  background-color: transparent;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group] [data-group-turn-card] {
+  border-color: var(--t3-hairline);
+  background-color: var(--t3-surface-1);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group]
+  [data-group-peer-variant='quote']
+  > span[aria-hidden='true'],
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group]
+  [data-group-peer-variant='inline']
+  > span[aria-hidden='true'] {
+  background-color: color-mix(in srgb, var(--chat-foreground-faint) 65%, transparent);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group] [data-group-turn-quiet] {
+  margin-block: -0.125rem;
+  padding-block: 0.125rem;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group]
+  [data-group-turn-quiet]
+  [data-native-chat-turn-status] {
+  min-height: 1.5rem;
+  font-size: 0.75rem;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group]
+  [data-group-turn]
+  [data-native-chat-turn-status] {
+  gap: 0.375rem;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group]
+  [data-group-turn]
+  [data-native-chat-turn-status]
+  > span:nth-child(2) {
+  font-weight: 600;
+  color: var(--chat-foreground-strong);
+  letter-spacing: -0.008em;
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group]
+  [data-group-turn]
+  [data-native-chat-turn-status]
+  > span:nth-child(3) {
+  font-size: 0.75rem;
+  color: var(--chat-foreground-faint);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group]
+  [data-group-peer-request]
+  > span[aria-hidden='true'] {
+  background-color: var(--t3-hairline);
+}
+
+[data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group]
+  [data-group-peer-request] {
+  padding-block: 0.125rem;
+  color: var(--chat-foreground-faint);
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-native-chat-root][data-native-chat-layout='t3code'][data-bot-group] [data-group-turn] {
+    transition: none;
+  }
+}

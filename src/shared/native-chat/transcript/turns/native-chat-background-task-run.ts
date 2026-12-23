@@ -26,28 +26,12 @@ function reportsCommandOutput(block: NativeChatBackgroundTaskBlock, kind: string
 /** Closing JSON/array punctuation alone says nothing about the result. */
 const PUNCTUATION_ONLY = /^[\s[\]{}(),;]*$/
 
-const SUMMARY_FOOTER_LINE = /^finished in \d+(?:\.\d+)?(?:ms|s)\b/i
-const ERROR_PREVIEW_LINE =
-  /\b(?:error|err_|exception|failed|failure|syntaxerror|typeerror|referenceerror|permission denied|not found|command not found|enoent|eaddrinuse)\b|[×✖✗]/i
-
-/** Prefer the first concrete error line over trailing tool footers (e.g. "Finished in 38ms..."). */
-function previewOutputLine(output: string, failed: boolean): string {
+/** The last meaningful line, whitespace collapsed: where a command's result or error usually is. */
+function lastOutputLine(output: string): string {
   const lines = output
     .split('\n')
     .map((line) => line.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
-  if (failed) {
-    const errorLine = lines.find((line) => ERROR_PREVIEW_LINE.test(line))
-    if (errorLine) {
-      return errorLine
-    }
-    const nonFooter = lines.find(
-      (line) => !PUNCTUATION_ONLY.test(line) && !SUMMARY_FOOTER_LINE.test(line)
-    )
-    if (nonFooter) {
-      return nonFooter
-    }
-  }
   // An all-punctuation result (`[]`, `{}`) is still a result, unlike no output.
   return lines.findLast((line) => !PUNCTUATION_ONLY.test(line)) ?? lines.at(-1) ?? ''
 }
@@ -97,7 +81,7 @@ export function nativeChatBackgroundTaskRun(
     sentence: commandOutput === null ? report : null,
     // Captured stdout stays behind a disclosure: inline it buries the turn under raw JSON and logs.
     commandOutput,
-    commandOutputLastLine: commandOutput === null ? null : previewOutputLine(commandOutput, failed),
+    commandOutputLastLine: commandOutput === null ? null : lastOutputLine(commandOutput),
     output: block.outputFile ? say('outputFile', { value0: block.outputFile }) : null
   }
 }

@@ -105,12 +105,16 @@ function TurnDiffFileRow({
   )
 }
 
+import { useT3ChatLayout } from '../../t3code/t3-chat-layout-context'
+import { T3_TURN_DIFF_CARD_CLASS } from '../../t3code/T3ChatPrimitives'
+
 export function NativeChatTurnDiffRollup({
   diff
 }: {
   diff: NativeChatTurnDiff
 }): React.JSX.Element {
   const t = useTranslate()
+  const t3Layout = useT3ChatLayout()
   const { open: showAll, setOpen: setShowAll } = useNativeChatDisclosure(
     `turn-diff-files:${diff.files[0]?.edits[0]?.target.messageId}`,
     false
@@ -134,7 +138,11 @@ export function NativeChatTurnDiffRollup({
   return (
     <div
       data-native-chat-turn-diff=""
-      className={`${NATIVE_CHAT_HIDEABLE_CARD_CLASS} rounded-lg border border-chat-code-border text-xs text-chat-foreground-faint ${single ? 'p-1' : 'p-2'}`}
+      className={`${NATIVE_CHAT_HIDEABLE_CARD_CLASS} ${
+        t3Layout
+          ? T3_TURN_DIFF_CARD_CLASS
+          : `rounded-lg border border-chat-code-border text-xs text-chat-foreground-faint ${single ? 'p-1' : 'p-2'}`
+      }`}
     >
       {single ? null : (
         <div className="flex min-w-0 items-center gap-1.5 px-1.5 pb-1">

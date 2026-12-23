@@ -4,8 +4,6 @@ import { useTranslate } from '@/i18n/use-translate'
 import { memo, useCallback, useMemo } from 'react'
 import { useBotGroupTurnRows } from './use-bot-group-turn-rows'
 import { createNativeChatMessageListProjection } from '../native-chat/conversation/projection/native-chat-message-list-projection'
-import { Reply, Square } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { NativeChatWorkingStatus } from '../native-chat/conversation/turns/NativeChatWorkingStatus'
 import type { NativeChatTranscriptRowContext } from '../native-chat/messages/rows/NativeChatTranscriptRow'
 import { NativeChatTranscriptRowStack } from '../native-chat/viewport/virtualization/NativeChatTranscriptItems'
@@ -51,6 +49,7 @@ import { botCodedText } from '../../../../shared/bots/bot-failure-copy'
 import { isQuietBotGroupWake } from '../../../../shared/bots/bot-group-quiet-wake'
 import { BotGroupLimitLine } from './BotGroupLimitLine'
 import { BotGroupPeerRequestLine } from './BotGroupPeerRequestLine'
+import { BotGroupTurnActions } from './BotGroupTurnActions'
 const noItems: never[] = []
 
 type BotGroupTurnProps = {
@@ -333,6 +332,8 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
   if (openerKeepsTurn && (!working || workingElsewhere)) {
     return line ? <BotGroupPeerRequestLine message={line} /> : null
   }
+  const hasBody = Boolean(rejection || noReplyLabel || scope.bar || scope.lead || rows.length > 0)
+  const isEmptySettled = !working && !waiting && !subagentOpen && !hasBody
   return (
     <BotGroupTranscriptOwner
       context={files}
@@ -340,12 +341,17 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
       tabId={tabId}
       isVisible={isVisible}
     >
-      {line ? <BotGroupPeerRequestLine message={line} /> : null}
+      {/* File links open on the member's host; room links go to the room. */}
       <NativeChatLinkProviders links={{ onLinkClick, openFile }}>
         <section
           data-group-turn={turn.operationId}
           data-group-bot={turn.botId}
-          className="space-y-4"
+          data-group-turn-quiet={isEmptySettled ? 'true' : undefined}
+          className={
+            isEmptySettled
+              ? 'group/turn space-y-0.5 rounded-md px-2 py-0.5 opacity-65 transition-opacity hover:opacity-100 focus-within:opacity-100'
+              : 'group/turn space-y-1.5 rounded-lg px-2 py-1 transition-colors'
+          }
           onKeyDown={(event) => closeNativeChatSubagentOnEscape(event, subagentKey)}
         >
           <NativeChatWorkingStatus
@@ -360,47 +366,40 @@ const BotGroupTurnContent = memo(function BotGroupTurnContent({
               lifecycle || savedStatus || (turn.revoked && groupId) ? toggleExpanded : undefined
             }
             actions={
-              <>
-                {!turn.revoked && !rejection && (working || waiting) ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={t('bots.groups.stopValue', 'Stop {{value0}}', {
-                      value0: turn.botName
-                    })}
-                    onClick={() => onStop(turn.botId)}
-                  >
-                    <Square className="size-3" />
-                  </Button>
-                ) : null}
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={t('bots.groups.replyToValue', 'Reply to {{value0}}', {
-                    value0: turn.botName
-                  })}
-                  onClick={() => onReply(turn.botId)}
-                >
-                  <Reply className="size-3.5" />
-                </Button>
-              </>
+              <BotGroupTurnActions
+                botId={turn.botId}
+                botName={turn.botName}
+                canStop={!turn.revoked && !rejection && (working || waiting)}
+                onStop={onStop}
+                onReply={onReply}
+              />
             }
           />
-          {rejection ? (
-            <p role="alert" className="text-sm text-chat-warning [overflow-wrap:anywhere]">
-              {rejection}
-            </p>
+          {hasBody ? (
+            <div
+              data-group-turn-card
+              className="ml-8 min-w-0 space-y-2 rounded-[10px] border border-border/50 bg-chat-composer-surface/70 px-3.5 py-2.5"
+            >
+              {line ? <BotGroupPeerRequestLine message={line} variant="quote" /> : null}
+              {rejection ? (
+                <p role="alert" className="text-sm text-chat-warning [overflow-wrap:anywhere]">
+                  {rejection}
+                </p>
+              ) : null}
+              {noReplyLabel ? (
+                <p className="text-xs text-chat-foreground-faint">{noReplyLabel}</p>
+              ) : null}
+              {scope.bar}
+              {scope.lead}
+              <NativeChatBotAnswerContext value>
+                <NativeChatReplyBotContext value={replyBot}>
+                  <NativeChatTranscriptRowStack slots={rows} context={context} />
+                </NativeChatReplyBotContext>
+              </NativeChatBotAnswerContext>
+            </div>
+          ) : line ? (
+            <BotGroupPeerRequestLine message={line} variant="inline" />
           ) : null}
-          {noReplyLabel ? (
-            <p className="text-sm text-chat-foreground-faint">{noReplyLabel}</p>
-          ) : null}
-          {scope.bar}
-          {scope.lead}
-          <NativeChatBotAnswerContext value>
-            <NativeChatReplyBotContext value={replyBot}>
-              <NativeChatTranscriptRowStack slots={rows} context={context} />
-            </NativeChatReplyBotContext>
-          </NativeChatBotAnswerContext>
           <BotGroupLimitLine hostId={hostId} sessionId={turn.sessionId} items={items} />
         </section>
       </NativeChatLinkProviders>

@@ -53,7 +53,8 @@ const [
   toolAddedBody,
   waitEndedBody,
   automationRunNotStartedBody,
-  botItemNoteBody
+  botItemNoteBody,
+  botOwnerReportBody
 ] = AgentJournalKnownSchemas.bodies
 
 const text = lazyZodSchema(() => z.string().optional())
@@ -220,7 +221,8 @@ export const storedItemBody = lazyZodSchema(() =>
     toolAddedBody,
     waitEndedBody.extend(botSchema.storedWaitEnded),
     automationRunNotStartedBody.extend(botSchema.storedAutomationRunNotStarted),
-    botItemNoteBody.extend(botSchema.storedBotItemNote)
+    botItemNoteBody.extend(botSchema.storedBotItemNote),
+    botOwnerReportBody
   ])
 )
 

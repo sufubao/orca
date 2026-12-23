@@ -75,6 +75,11 @@
       "permissionsAgentList": "新聊天的权限（按智能体）",
       "permissionsDescription": "仅适用于新聊天。各智能体的默认设置位于设置 → 智能体",
       "description": "选择聊天的外观和行为方式",
+      "t3Layout": {
+        "group": "聊天主题",
+        "label": "T3 Code 展示层",
+        "description": "使用中性纯黑灰阶色板、无边框发丝线表格、紧凑右对齐气泡与低噪行内代码。关闭后恢复 Orca 官方默认样式。"
+      },
       "names": {
         "title": "聊天名称",
         "description": "标题默认使用首条消息。Antigravity 聊天可用 Antigravity 命名，也可在“高级”中设置自定义命名方案。",
@@ -146,10 +151,6 @@
         "displayModeDescription": "仅显示译文，或在原文下方双语堆叠显示。",
         "modeReplace": "替换",
         "modeBilingual": "双语"
-      },
-      "antigravityLayout": {
-        "title": "Antigravity 1:1 聊天布局",
-        "description": "启用 Antigravity 2.x 极简风格：左侧弱底用户卡片、纵向时间线工具栏、紧凑文件变更条与悬浮大圆角输入框。"
       }
     },
     "terminal": {
@@ -390,6 +391,7 @@
       },
       "presets": {
         "heading": "预设主题",
+        "t3Obsidian": "T3 黑曜石",
         "obsidianDark": "黑曜石深色",
         "warmCharcoal": "暖炭深色",
         "daylightCrystal": "晶透浅色",

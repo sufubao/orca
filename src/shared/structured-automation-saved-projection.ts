@@ -95,5 +95,15 @@ export function projectStructuredOrcaCardItem(
   if (item.body.kind === 'bot-item-note') {
     return projectBotItemNoteItem(item)
   }
+  if (item.body.kind === 'bot-owner-report') {
+    const { kind: _kind, ...botOwnerReport } = item.body
+    return {
+      ...agentJournalItemRowOrigin(item),
+      ...agentJournalLinkageFields(item),
+      role: 'system',
+      blocks: [],
+      botOwnerReport
+    }
+  }
   return projectAutomationSavedItem(item) ?? projectStructuredAgentStartItem(item)
 }

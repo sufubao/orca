@@ -34,6 +34,7 @@ import { BOT_ASKS_METHOD } from './bots-asks'
 import { BOT_CHAT_TREE_METHODS } from './bots-chat-tree'
 import { BOT_MEMORY_METHODS } from './bots-memory'
 import { BOT_KICKOFF_METHODS } from './bots-kickoff'
+import { BOT_REPORT_OWNER_METHOD } from './bots-report-owner'
 import { newHomeChatOf } from './bots-caller-home'
 import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { namedOrCallerBot } from './bots-caller-bot'
@@ -265,5 +266,6 @@ export const BOT_METHODS = [
       )
       return { sessionId: empty }
     }
-  })
+  }),
+  BOT_REPORT_OWNER_METHOD
 ]
