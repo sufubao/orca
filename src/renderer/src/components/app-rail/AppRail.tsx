@@ -1,15 +1,5 @@
-import { appStoreActions } from '@/store/actions'
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import {
-  Blocks,
-  BookOpen,
-  CalendarClock,
-  Files,
-  Globe,
-  List,
-  PanelLeftDashed,
-  Smartphone
-} from 'lucide-react'
+import { Blocks, BookOpen, CalendarClock, Files, Globe, List, Smartphone } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
@@ -19,7 +9,6 @@ import { useSetupGuideProgressSnapshot } from '@/components/setup-guide/setup-gu
 import { nextAppRailFocusIndex } from './app-rail-roving-focus'
 import { selectAppRailAutoHide } from './app-rail-layout'
 import { AppRailFrame } from './AppRailFrame'
-import { trackAppRailAutoHideToggled } from './app-rail-telemetry'
 import {
   decodeRailListState,
   selectRailListState,
@@ -296,18 +285,6 @@ export function AppRail({
     shown: shownDestinationSet.has(id),
     onToggle: () => setRailDestinationShown(id, !shownDestinationSet.has(id))
   }))
-  // The Dock's "Turn Hiding On": a rail setting, so it sits below the page rows in the same menu.
-  customizeRows.push({
-    id: 'autoHide',
-    label: t('appRail.autoHide', 'Auto-hide rail'),
-    icon: <PanelLeftDashed className="size-3.5" aria-hidden />,
-    shown: autoHide,
-    separatorBefore: true,
-    onToggle: () => {
-      trackAppRailAutoHideToggled(!autoHide, 'customize_menu')
-      appStoreActions.updateAppRailPreferences({ appRailAutoHide: !autoHide })
-    }
-  })
   const openSettings = (): void => useAppStore.getState().openSettingsPage()
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {

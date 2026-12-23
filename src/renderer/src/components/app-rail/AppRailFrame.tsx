@@ -4,7 +4,6 @@ import { APP_RAIL_TOUR_ID } from './intro/app-rail-intro-tour'
 import { cn } from '@/lib/class-names'
 import { AppRailEdgeLip } from './AppRailEdgeLip'
 import { useAppRailAutoHide } from './use-app-rail-auto-hide'
-import { AppRailHideHandle } from './AppRailHideHandle'
 
 /**
  * The rail's landmark, docked as a column or, with auto-hide on, floating over the content like the macOS Dock: it
@@ -61,7 +60,6 @@ export function AppRailFrame({
         {...navHandlers}
       >
         {children}
-        <AppRailHideHandle autoHide={autoHide} />
       </nav>
     </div>
   )

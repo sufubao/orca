@@ -27,10 +27,8 @@ export function selectAppRailVisible(state: AppRailSettingsState): boolean {
 }
 
 /** The rail is on but hidden off the left edge; it floats back over the content on hover or keyboard focus. */
-export function selectAppRailAutoHide(state: AppRailSettingsState): boolean {
-  // Dock the rail for the tour without adding a preference to Keep's settings write.
-  const preferences = state.appRailPreview?.preferences ?? state.settings
-  return selectAppRailVisible(state) && preferences?.appRailAutoHide === true
+export function selectAppRailAutoHide(_state: AppRailSettingsState): boolean {
+  return false
 }
 
 /** Width the rail takes from the layout: an auto-hidden rail floats over the content and takes none. */
