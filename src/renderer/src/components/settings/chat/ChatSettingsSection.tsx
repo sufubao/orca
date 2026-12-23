@@ -1,3 +1,4 @@
+import { ChatAntigravityLayoutSetting } from './ChatAntigravityLayoutSetting'
 import { ChatTranslationSetting } from './ChatTranslationSetting'
 import { useTranslate } from '@/i18n/use-translate'
 import { AppearanceChatSection } from '../appearance/chat/AppearanceChatSection'
@@ -116,6 +117,11 @@ export function ChatSettingsSection({
               forceVisible={matchesSettingsSearch(query, [{ title }])}
             />
           ) : null}
+          <ChatAntigravityLayoutSetting
+            settings={settings}
+            updateSettings={updateSettings}
+            forceVisible={matchesSettingsSearch(query, [{ title }, { title: appearanceTitle }])}
+          />
           <ChatTranslationSetting
             hostScope={hostScope}
             forceVisible={matchesSettingsSearch(query, [{ title }])}

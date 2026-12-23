@@ -25,6 +25,7 @@ export function NativeChatReasoningBody({
   }
   return (
     <div
+      data-native-chat-reasoning-body=""
       data-native-chat-message-tone="faint"
       className="scrollbar-sleek mt-1 max-h-80 overflow-y-auto pl-5.5 text-chat-foreground-faint"
     >

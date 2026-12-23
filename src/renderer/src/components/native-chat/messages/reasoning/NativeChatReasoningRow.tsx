@@ -91,7 +91,7 @@ export function NativeChatReasoningRow({
   }
 
   return (
-    <div className="min-w-0 text-sm text-chat-foreground-faint">
+    <div data-native-chat-reasoning-row="" className="min-w-0 text-sm text-chat-foreground-faint">
       <Collapsible open={disclosure.open} onOpenChange={disclosure.setOpen}>
         <div className="group/reasoning flex min-h-6 w-full min-w-0 items-center gap-1">
           <CollapsibleTrigger asChild>

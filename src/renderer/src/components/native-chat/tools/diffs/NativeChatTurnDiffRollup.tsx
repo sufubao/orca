@@ -133,6 +133,7 @@ export function NativeChatTurnDiffRollup({
   const single = diff.files.length === 1 && !diff.truncated
   return (
     <div
+      data-native-chat-turn-diff=""
       className={`${NATIVE_CHAT_HIDEABLE_CARD_CLASS} rounded-lg border border-chat-code-border text-xs text-chat-foreground-faint ${single ? 'p-1' : 'p-2'}`}
     >
       {single ? null : (
@@ -166,7 +167,7 @@ export function NativeChatTurnDiffRollup({
               count: remaining
             })}
           </Button>
-        ) : showAll && diff.files.length > NATIVE_CHAT_TURN_DIFF_FILE_LIMIT ? (
+        ) : showAll && diff.files.length > NATIVE_CHAT_TURN_DIFF_SHOWN_FILES ? (
           <Button variant="ghost" size="xs" onClick={() => setShowAll(false)}>
             {t('components.native-chat.turnDiff.showFewerFiles', 'Show fewer')}
           </Button>

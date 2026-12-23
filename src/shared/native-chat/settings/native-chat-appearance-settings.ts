@@ -55,6 +55,15 @@ export type NativeChatGlobalSettings = {
   nativeChatComposerDetails?: boolean
   /** The chat header's Continue in terminal button; off for new profiles, on for older ones. */
   nativeChatContinueInTerminalButton?: boolean
+  /** Antigravity 2.x minimalist chat layout & surfaces; absent means on. */
+  nativeChatAntigravityLayout?: boolean
+}
+
+/** Only explicit OFF restores the default Orca chat layout. */
+export function nativeChatUsesAntigravityLayout(
+  settings: { readonly nativeChatAntigravityLayout?: unknown } | null | undefined
+): boolean {
+  return settings?.nativeChatAntigravityLayout !== false
 }
 
 /** Not written into default settings, so flipping this reaches everyone who never chose. */

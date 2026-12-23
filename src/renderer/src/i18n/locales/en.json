@@ -1250,6 +1250,10 @@
         "displayModeDescription": "Show only the translation or stack it below the original text.",
         "modeReplace": "Replace",
         "modeBilingual": "Bilingual"
+      },
+      "antigravityLayout": {
+        "title": "Antigravity 1:1 chat layout",
+        "description": "Use Antigravity 2.x minimalist spacing, left-aligned user cards, vertical tool timelines, compact diff bars, and a floating rounded composer."
       }
     },
     "terminal": {

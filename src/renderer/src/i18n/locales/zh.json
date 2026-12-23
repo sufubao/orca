@@ -146,6 +146,10 @@
         "displayModeDescription": "仅显示译文，或在原文下方双语堆叠显示。",
         "modeReplace": "替换",
         "modeBilingual": "双语"
+      },
+      "antigravityLayout": {
+        "title": "Antigravity 1:1 聊天布局",
+        "description": "启用 Antigravity 2.x 极简风格：左侧弱底用户卡片、纵向时间线工具栏、紧凑文件变更条与悬浮大圆角输入框。"
       }
     },
     "terminal": {

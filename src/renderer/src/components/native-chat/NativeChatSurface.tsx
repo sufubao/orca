@@ -6,6 +6,8 @@ import {
   SyntaxColorSchemeContext
 } from '@/lib/syntax-highlighting/syntax-color-scheme'
 import { NATIVE_CHAT_APPEARANCE_ROOT_CLASS } from './appearance/native-chat-appearance-style'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { nativeChatUsesAntigravityLayout } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { NativeChatFindBar } from './viewport/find/NativeChatFindBar'
 import {
   NativeChatFindQueryContext,
@@ -44,11 +46,13 @@ export function NativeChatSurface({
     closeLinkActions
   } = surface
   const syntaxColorScheme = normalizeSyntaxColorScheme(appearance.colorScheme)
+  const antigravityLayout = useAppStoreKey('settings', nativeChatUsesAntigravityLayout)
   return (
     <div
       ref={rootRef}
       data-native-chat-root="true"
       data-native-chat-working={working ? 'true' : 'false'}
+      data-native-chat-layout={antigravityLayout ? 'antigravity' : undefined}
       tabIndex={-1}
       {...dataAttributes}
       {...rootProps}

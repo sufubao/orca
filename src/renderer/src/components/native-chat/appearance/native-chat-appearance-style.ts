@@ -1,4 +1,5 @@
 import './native-chat-appearance.css'
+import './native-chat-antigravity.css'
 import { useMemo } from 'react'
 import type { CSSProperties } from 'react'
 import { useShallow } from '@/store/shallow'
