@@ -4,19 +4,23 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Info,
   LoaderCircle,
+  PanelLeft,
   PanelTopOpen,
   RefreshCw,
-  Terminal
+  Terminal,
+  X
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { Website } from './website-registry'
 import {
   EncryptedUrlBadge,
   hasUrlSecret,
   maskUrlSecrets,
-  ORIGIN_VARIANT,
+  ORIGIN_LABEL,
   rowOriginLabel,
   STATE_LABEL,
   STATE_VARIANT
@@ -29,7 +33,10 @@ export function WebsiteDetailToolbar({
   loading,
   canGoBack,
   canGoForward,
+  sidebarOpen,
   copiedKey,
+  onToggleSidebar,
+  onClose,
   onBack,
   onForward,
   onReload,
@@ -44,7 +51,10 @@ export function WebsiteDetailToolbar({
   loading: boolean
   canGoBack: boolean
   canGoForward: boolean
+  sidebarOpen: boolean
   copiedKey: 'url' | 'ssh' | null
+  onToggleSidebar: () => void
+  onClose: () => void
   onBack: () => void
   onForward: () => void
   onReload: () => void
@@ -53,8 +63,21 @@ export function WebsiteDetailToolbar({
   onOpenWorkspace: () => void
   onOpenExternal: () => void
 }): React.JSX.Element {
+  const encrypted = hasUrlSecret(site.url) || hasUrlSecret(currentUrl)
+
   return (
-    <div className="flex shrink-0 items-center gap-1.5 border-b border-border px-2.5 py-2">
+    <div className="flex shrink-0 items-center gap-1 border-b border-border bg-background px-2 py-1.5">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-toolbar"
+        onClick={onToggleSidebar}
+        title={sidebarOpen ? '收起列表' : '展开列表'}
+        aria-label={sidebarOpen ? '收起列表' : '展开列表'}
+      >
+        <PanelLeft className="size-3.5" aria-hidden />
+      </Button>
+      <div className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
       <Button
         type="button"
         variant="ghost"
@@ -88,9 +111,12 @@ export function WebsiteDetailToolbar({
           <RefreshCw className="size-3.5" aria-hidden />
         )}
       </Button>
-      <div className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-muted/35 px-2.5">
-        {hasUrlSecret(site.url) || hasUrlSecret(currentUrl) ? <EncryptedUrlBadge /> : null}
-        <span className="min-w-0 flex-1 truncate font-mono text-xs">
+
+      <div className="mx-1 flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md border border-border/80 bg-muted/35 px-2.5">
+        {encrypted ? <EncryptedUrlBadge /> : null}
+        <span className="shrink-0 text-xs font-medium text-foreground">{site.name}</span>
+        <span className="shrink-0 text-muted-foreground/50">·</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-2xs text-muted-foreground">
           {maskUrlSecrets(currentUrl || site.url)}
         </span>
         {tunnelLabel ? (
@@ -98,24 +124,60 @@ export function WebsiteDetailToolbar({
             {tunnelLabel}
           </Badge>
         ) : null}
-        {site.liveStatusText ? (
-          <span className="shrink-0 text-3xs text-muted-foreground">{site.liveStatusText}</span>
-        ) : null}
       </div>
-      <Badge variant={ORIGIN_VARIANT[site.origin]} className="shrink-0 text-3xs">
-        {rowOriginLabel(site)}
-      </Badge>
-      <Badge variant={STATE_VARIANT[site.state]} className="shrink-0 text-3xs">
-        {STATE_LABEL[site.state]}
-      </Badge>
+
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-toolbar"
+            title="查看路由与服务详情"
+            aria-label="查看详情"
+          >
+            <Info className="size-3.5" aria-hidden />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-80 space-y-2.5 p-3 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate font-semibold text-foreground">
+              {site.name}
+            </span>
+            <Badge variant={STATE_VARIANT[site.state]} className="text-3xs">
+              {STATE_LABEL[site.state]}
+            </Badge>
+          </div>
+          {site.description ? <p className="text-muted-foreground">{site.description}</p> : null}
+          <div className="space-y-1 rounded-md border border-border/70 bg-muted/25 p-2 text-2xs">
+            <div className="flex justify-between gap-2">
+              <span className="text-muted-foreground">主机 / 来源</span>
+              <span className="font-medium text-foreground">
+                {site.host} · {ORIGIN_LABEL[site.origin]} ({rowOriginLabel(site)})
+              </span>
+            </div>
+            {site.category ? (
+              <div className="flex justify-between gap-2">
+                <span className="text-muted-foreground">分类</span>
+                <span className="text-foreground">{site.category}</span>
+              </div>
+            ) : null}
+            {site.liveStatusText ? (
+              <div className="flex justify-between gap-2">
+                <span className="text-muted-foreground">状态</span>
+                <span className="text-foreground">{site.liveStatusText}</span>
+              </div>
+            ) : null}
+            <div className="pt-1 text-muted-foreground">{site.routeDetail}</div>
+          </div>
+        </PopoverContent>
+      </Popover>
+
       <Button
         type="button"
         variant="ghost"
         size="icon-toolbar"
         onClick={onCopyUrl}
-        title={
-          hasUrlSecret(currentUrl || site.url) ? '复制完整加密 URL（含 token）' : '复制当前 URL'
-        }
+        title={encrypted ? '复制完整加密 URL（含 token）' : '复制当前 URL'}
         aria-label="复制当前 URL"
       >
         {copiedKey === 'url' ? (
@@ -128,17 +190,16 @@ export function WebsiteDetailToolbar({
         <Button
           type="button"
           variant="ghost"
-          size="sm"
+          size="icon-toolbar"
           onClick={onCopySsh}
           title={`复制 SSH 转发命令：${site.sshForwardCommand}`}
-          className="h-7 gap-1 px-2 text-2xs"
+          aria-label="复制 SSH 转发命令"
         >
           {copiedKey === 'ssh' ? (
-            <Check className="size-3 text-status-success" aria-hidden />
+            <Check className="size-3.5 text-status-success" aria-hidden />
           ) : (
-            <Terminal className="size-3" aria-hidden />
+            <Terminal className="size-3.5" aria-hidden />
           )}
-          转发
         </Button>
       ) : null}
       <Button
@@ -160,6 +221,17 @@ export function WebsiteDetailToolbar({
         aria-label="外部浏览器打开"
       >
         <ExternalLink className="size-3.5" aria-hidden />
+      </Button>
+      <div className="mx-0.5 h-4 w-px bg-border/70" aria-hidden />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-toolbar"
+        onClick={onClose}
+        title="返回概览"
+        aria-label="返回概览"
+      >
+        <X className="size-3.5" aria-hidden />
       </Button>
     </div>
   )

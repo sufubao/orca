@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Info, LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { ORCA_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE } from '../../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 import type { Website } from './website-registry'
@@ -31,12 +31,20 @@ function needsAutoForward(site: Website): boolean {
 export function WebsiteDetailPanel({
   site,
   websites,
+  filtered,
   browserPartition,
+  sidebarOpen,
+  onToggleSidebar,
+  onClose,
   onSelect
 }: {
   site: Website | null
   websites: readonly Website[]
+  filtered: readonly Website[]
   browserPartition?: string
+  sidebarOpen: boolean
+  onToggleSidebar: () => void
+  onClose: () => void
   onSelect: (site: Website) => void
 }): React.JSX.Element {
   const webviewRef = useRef<WebviewNode | null>(null)
@@ -171,7 +179,7 @@ export function WebsiteDetailPanel({
   }, [browserPartition, reloadNonce, resolvedUrl, site?.id])
 
   if (!site) {
-    return <WebsiteOverview websites={websites} onSelect={onSelect} />
+    return <WebsiteOverview websites={websites} filtered={filtered} onSelect={onSelect} />
   }
 
   const copyText = async (key: 'url' | 'ssh', text: string): Promise<void> => {
@@ -227,7 +235,10 @@ export function WebsiteDetailPanel({
         loading={loading || forwarding}
         canGoBack={canGoBack}
         canGoForward={canGoForward}
+        sidebarOpen={sidebarOpen}
         copiedKey={copiedKey}
+        onToggleSidebar={onToggleSidebar}
+        onClose={onClose}
         onBack={() => webviewRef.current?.goBack?.()}
         onForward={() => webviewRef.current?.goForward?.()}
         onReload={handleReload}
@@ -236,17 +247,11 @@ export function WebsiteDetailPanel({
         onOpenWorkspace={() => void openInWorkspace()}
         onOpenExternal={() => void openExternal()}
       />
-      <div className="flex shrink-0 items-center gap-2 border-b border-border/70 bg-muted/20 px-3 py-1.5 text-2xs text-muted-foreground">
-        <Info className="size-3.5 shrink-0 text-primary/80" aria-hidden />
-        <span className="shrink-0 font-medium text-foreground">{site.name}</span>
-        {site.description ? <span className="shrink-0">· {site.description}</span> : null}
-        <span className="min-w-0 flex-1 truncate">{site.routeDetail}</span>
-      </div>
       <div className="relative flex min-h-0 flex-1 flex-col bg-background">
         {forwarding ? (
           <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin text-primary" aria-hidden />
-            正在自动建立 {site.host} SSH 端口映射...
+            正在建立 {site.host} SSH 端口映射…
           </div>
         ) : browserPartition && resolvedUrl ? (
           <webview
@@ -263,7 +268,7 @@ export function WebsiteDetailPanel({
         ) : loadError ? null : (
           <div className="flex flex-1 items-center justify-center gap-2 text-xs text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin" aria-hidden />
-            正在初始化内嵌浏览器...
+            正在初始化内嵌浏览器…
           </div>
         )}
         {loadError ? (
