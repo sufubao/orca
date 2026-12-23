@@ -2,7 +2,6 @@ import { appStoreActions } from '@/store/actions'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store/index'
 import {
-  shouldShowArtifactsButton,
   shouldShowAutomationsButton,
   shouldShowMobileButton,
   shouldShowSkillsButton
@@ -20,11 +19,11 @@ const DESTINATION_VISIBLE: Record<
 > = {
   tasks: (settings) => settings?.showTasksButton !== false,
   automations: shouldShowAutomationsButton,
-  artifacts: shouldShowArtifactsButton,
+  artifacts: () => true,
   skills: shouldShowSkillsButton,
   plugins: shouldShowPluginsRailPage,
   mobile: shouldShowMobileButton,
-  websites: () => true
+  websites: () => false
 }
 
 // The settings Settings' "Show … button" switches write, so Customize persists through the same path.
@@ -50,13 +49,15 @@ const DESTINATION_SETTING: Record<
 /** Show or hide a rail page. Like Settings' switch, hiding the current page leaves it open; only the button goes. */
 export function setRailDestinationShown(id: AppRailDestinationId, shown: boolean): void {
   const setting = DESTINATION_SETTING[id]
-  if (setting) appStoreActions.updateAppRailPreferences({ [setting]: shown })
+  if (setting) {
+    appStoreActions.updateAppRailPreferences({ [setting]: shown })
+  }
 }
 
 const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> = {
   tasks: (state) => state.openTaskPage(),
   automations: (state) => state.openAutomationsPage(),
-  artifacts: (state) => state.openArtifactsPage(),
+  artifacts: (state) => state.openWebsitesPage(),
   skills: (state) => state.openSkillsPage(),
   plugins: (state) => state.openPluginsPage(),
   mobile: (state) => state.openMobilePage(),
@@ -74,11 +75,10 @@ export function isRailDestinationShown(
   if (id === 'skills' && !s.settings?.skillsPageAvailable) {
     return false
   }
-  return (
-    DESTINATION_SETTING[id] === null
-      ? DESTINATION_VISIBLE[id](s.settings)
-      : (s.appRailPreview?.preferences[DESTINATION_SETTING[id]] ?? DESTINATION_VISIBLE[id](s.settings))
-  )
+  return DESTINATION_SETTING[id] === null
+    ? DESTINATION_VISIBLE[id](s.settings)
+    : (s.appRailPreview?.preferences[DESTINATION_SETTING[id]] ??
+        DESTINATION_VISIBLE[id](s.settings))
 }
 
 /** Shown destinations in rail order, joined into one string so the subscription compares a primitive. */
@@ -94,7 +94,11 @@ export function shownRailDestinationsFromKey(key: string): AppRailDestinationId[
 }
 
 export const selectCurrentRailDestination = (s: AppState): AppRailDestinationId | null =>
-  isRailDestinationId(s.activeView) ? s.activeView : null
+  s.activeView === 'websites'
+    ? 'artifacts'
+    : isRailDestinationId(s.activeView)
+      ? s.activeView
+      : null
 
 /**
  * Open a rail destination. From Settings this runs only after its discard check approves, and Settings closes first so
@@ -107,7 +111,7 @@ export function activateRailDestination(id: AppRailDestinationId): void {
       useAppStore.getState().closeSettingsPage()
     }
     const state = useAppStore.getState()
-    if (state.activeView === id) {
+    if (state.activeView === id || (id === 'artifacts' && state.activeView === 'websites')) {
       return
     }
     DESTINATION_OPEN[id](state)
