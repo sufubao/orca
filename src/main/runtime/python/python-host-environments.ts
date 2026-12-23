@@ -1,13 +1,38 @@
 import { constants, existsSync } from 'node:fs'
 import { access, opendir, realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename, delimiter, dirname, isAbsolute, join, parse, resolve } from 'node:path'
+import { basename, delimiter, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path'
 import { runProcess } from '@orca/process-host'
-import { findWorkspaceInterpreters } from '../../notebook/python-environments'
+import { venvInterpreterSegments } from '../../../shared/editor/notebooks/notebook-venv-location'
 import type { PythonEnvironmentChoices } from '../../../shared/rpc-contract/filesystem/python-language-params'
 
 const windows = process.platform === 'win32'
 const pythonPrograms = windows ? ['python.exe'] : ['python3', 'python']
+const WORKSPACE_ENV_DIRS = ['.venv', '.conda']
+
+function findWorkspaceInterpreters(notebookPath: string, rootPath: string | null): string[] {
+  const interpreters: string[] = []
+  for (let dir = dirname(notebookPath); ; dir = dirname(dir)) {
+    for (const envDir of WORKSPACE_ENV_DIRS.map((name) => join(dir, name))) {
+      const venvInterpreter = join(envDir, ...venvInterpreterSegments(windows))
+      const candidates = windows ? [venvInterpreter, join(envDir, 'python.exe')] : [venvInterpreter]
+      const interpreter = candidates.find((candidate) => existsSync(candidate))
+      if (interpreter) {
+        interpreters.push(interpreter)
+      }
+    }
+    const fromRoot = rootPath === null ? '' : relative(rootPath, dir)
+    if (
+      !fromRoot ||
+      fromRoot === '..' ||
+      fromRoot.startsWith(`..${sep}`) ||
+      isAbsolute(fromRoot) ||
+      dirname(dir) === dir
+    ) {
+      return interpreters
+    }
+  }
+}
 
 async function isExecutable(path: string): Promise<boolean> {
   try {
