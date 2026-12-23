@@ -85,8 +85,16 @@ const CATEGORY_BY_ROW_WORD = new Map<string, NativeChatToolCategory>([
   ['agent', 'subAgentActivity'],
   // OpenCode 2.x's name for its task tool.
   ['subagent', 'subAgentActivity'],
-  // Antigravity's: it lasts while its subagent answers.
+  // Antigravity subagent, swarm and workflow tools.
   ['invoke_subagent', 'subAgentActivity'],
+  ['define_subagent', 'subAgentActivity'],
+  ['manage_subagents', 'subAgentActivity'],
+  ['send_message', 'subAgentActivity'],
+  ['swarm', 'subAgentActivity'],
+  ['swarm_wait', 'subAgentActivity'],
+  ['swarm_post', 'subAgentActivity'],
+  ['swarm_read', 'subAgentActivity'],
+  ['run_workflow', 'subAgentActivity'],
   ['webfetch', 'webSearch'],
   ['todowrite', 'todoList'],
   ['update_plan', 'todoList'],

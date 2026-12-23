@@ -10,6 +10,8 @@ const KEY_ALIASES: Readonly<Record<string, string>> = {
   TargetFile: 'file_path',
   Content: 'content',
   CodeContent: 'content',
+  CommandLine: 'command',
+  Description: 'description',
   Url: 'url',
   // grep_search's Query, find_by_name's SearchDirectory and Pattern, list_dir's DirectoryPath.
   Query: 'query',

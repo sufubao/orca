@@ -31,14 +31,39 @@ export function isBlankTextBlock(block: NativeChatBlock): boolean {
   return isTextBlock(block) && !/\S/.test(block.text)
 }
 
+// Antigravity CLI prints a terminal-only `/swarm board` shortcut hint that has no meaning in Orca's chat UI.
+const CLI_SWARM_BOARD_HINT_LINE =
+  /^[ \t]*Run \/swarm board \(default shortcut [^)\n]+\) to open the live board\.[ \t]*$/i
+
+function withoutCliSwarmBoardHint(block: NativeChatBlock): NativeChatBlock | null {
+  if (!isTextBlock(block) || !block.text.includes('/swarm board')) {
+    return block
+  }
+  const lines = block.text.split(/\r?\n/)
+  const kept = lines.filter((line) => !CLI_SWARM_BOARD_HINT_LINE.test(line))
+  if (kept.length === lines.length) {
+    return block
+  }
+  const text = kept
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  return text.length > 0 ? { ...block, text } : null
+}
+
 function derive(blocks: readonly NativeChatBlock[]) {
   const split = splitNativeChatBlocks(
-    blocks.filter(
-      (block) =>
-        !isBlankTextBlock(block) &&
-        !isWordlessProviderFrameBlock(block) &&
-        !isNativeChatProviderTurnStartBlock(block)
-    )
+    blocks.flatMap((block) => {
+      if (
+        isBlankTextBlock(block) ||
+        isWordlessProviderFrameBlock(block) ||
+        isNativeChatProviderTurnStartBlock(block)
+      ) {
+        return []
+      }
+      const cleaned = withoutCliSwarmBoardHint(block)
+      return cleaned ? [cleaned] : []
+    })
   )
   const groups = subagentGroupBlocks(split.prose)
   const tasks = backgroundTaskBlocks(split.prose)

@@ -16,6 +16,7 @@ import {
   withoutSerializedInput
 } from './native-chat-subagent-tool-rows'
 import { isCodexCollabToolRowName } from '../../agent-hook-listener/providers/codex/codex-collab-agent-tools'
+import { ANTIGRAVITY_AGENT_TARGETS } from './native-chat-agy-tool-labels'
 import type { NativeChatToolCallBlock, NativeChatToolResultBlock } from '../native-chat-types'
 
 /** Shared desktop/mobile tool verbs; desktop translates the English record. */
@@ -191,7 +192,11 @@ const ANTIGRAVITY_TASK_ROWS = new Map<string, NativeChatTaskRow>([
       target: (input) => extractString(input.Prompt)
     }
   ],
-  ...ANTIGRAVITY_SUBAGENT_ROWS
+  ...ANTIGRAVITY_SUBAGENT_ROWS,
+  ...[...ANTIGRAVITY_AGENT_TARGETS.entries()].map(([name, target]): [string, NativeChatTaskRow] => [
+    name,
+    { running: 'subagent', completed: 'subagent', target }
+  ])
 ])
 
 // Claude's WebFetch and Antigravity's read_url_content fetch one URL rather than search.

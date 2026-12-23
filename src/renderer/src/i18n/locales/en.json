@@ -23968,7 +23968,12 @@
         "runPlan_one": "Updated the plan {{count}} time",
         "runLiveBrowser_one": "Using the browser {{count}} time",
         "runLivePlan_one": "Updating the plan {{count}} time",
-        "openCurrentFile": "{{action}} (current version)"
+        "openCurrentFile": "{{action}} (current version)",
+        "failedBadge": "Failed",
+        "outputError": "Error",
+        "outputLabel": "Output",
+        "outputLines": "{{count}} lines",
+        "copyOutput": "Copy output"
       },
       "providerFrame": {
         "byteCount_one": "{{count}} byte",

@@ -3,6 +3,7 @@
 import { nativeChatCommandRow } from './native-chat-command-row'
 import { describeToolInput } from './native-chat-tool-summary'
 import { isToolCallBlock, type NativeChatBlock } from '../native-chat-types'
+import { isRecord } from '../../agent-status/child-work/agent-status-child-work-value-guards'
 
 type NativeChatToolCallBlock = Extract<NativeChatBlock, { type: 'tool-call' }>
 
@@ -75,6 +76,48 @@ export function formatActiveToolLabel(descriptor: NativeChatActiveToolDescriptor
     .replaceAll('{{toolName}}', descriptor.toolName)
 }
 
+function friendlyNamedToolPreview(name: string, input: unknown): string | null {
+  if (!isRecord(input)) {
+    return null
+  }
+  const key = name.trim().toLowerCase()
+  if (key === 'swarm_wait' || key === 'swarm_read') {
+    const verb = key === 'swarm_wait' ? 'wait' : 'read'
+    const since = input.since ?? input.after ?? input.cursor
+    return typeof since === 'number' && Number.isFinite(since) ? `${verb} (#${since})` : verb
+  }
+  if (key === 'swarm') {
+    const action = typeof input.action === 'string' ? input.action.trim() : ''
+    const target = typeof input.name === 'string' ? input.name.trim() : ''
+    if (action && target) {
+      return `${action} ${target}`
+    }
+    return action || null
+  }
+  if (key === 'invoke_subagent') {
+    const role = typeof input.Role === 'string' ? input.Role.trim() : ''
+    const typeName = typeof input.TypeName === 'string' ? input.TypeName.trim() : ''
+    return role || typeName || null
+  }
+  if (key === 'manage_subagents') {
+    return typeof input.Action === 'string' ? input.Action.trim() || null : null
+  }
+  if (key === 'send_message') {
+    const to = typeof input.Recipient === 'string' ? input.Recipient.trim() : ''
+    return to ? `→ ${to.length > 10 ? `${to.slice(0, 8)}…` : to}` : null
+  }
+  if (key === 'run_workflow') {
+    const desc =
+      typeof input.Description === 'string'
+        ? input.Description.trim()
+        : typeof input.description === 'string'
+          ? input.description.trim()
+          : ''
+    return desc || null
+  }
+  return null
+}
+
 /** Tense-free command/tool arguments; surrounding activity text carries state so this never claims a just-finished call still runs. */
 export function describeLatestToolCall(call: NativeChatToolCallBlock): {
   label: string
@@ -85,6 +128,10 @@ export function describeLatestToolCall(call: NativeChatToolCallBlock): {
   if (isCommand) {
     const row = nativeChatCommandRow(toolName, call.input)
     return { label: row?.text || preview || toolName, command: row?.command ?? null }
+  }
+  const friendly = friendlyNamedToolPreview(toolName, call.input)
+  if (friendly) {
+    return { label: `${toolName} ${friendly}`, command: null }
   }
   return { label: preview ? `${toolName} ${preview}` : toolName, command: null }
 }

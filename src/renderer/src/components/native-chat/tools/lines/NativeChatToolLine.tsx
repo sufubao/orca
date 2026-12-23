@@ -18,6 +18,7 @@ import { NativeChatDiffView } from '../diffs/NativeChatDiffView'
 import { NativeChatHighlightedCode } from '../../markdown/code/NativeChatHighlightedCode'
 import { truncateToolDetail } from '../../../../../../shared/native-chat/tools/native-chat-tool-summary'
 import { useNativeChatCommandFind } from '../../viewport/find/use-native-chat-command-find'
+import { NativeChatCopyButton } from '../../messages/actions/NativeChatCopyButton'
 import { nativeChatToolRowVerb } from './native-chat-tool-line-label'
 import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '../../../../../../shared/native-chat/tools/native-chat-tool-activity'
 import { nativeChatToolLineView } from '../../../../../../shared/native-chat/tools/native-chat-tool-line-view'
@@ -58,16 +59,24 @@ function ToolLineDetail({
       {results.length > 0 ? <NativeChatSearchResults results={results} /> : null}
       {diff ? <NativeChatDiffView lines={diff} /> : null}
       {!diff && fullCommand ? (
-        <pre
-          data-native-chat-code-content
-          className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-chat-code-border bg-chat-code-surface p-2 font-mono text-chat-code text-chat-foreground scrollbar-sleek"
-        >
-          {commandLanguage ? (
-            <NativeChatHighlightedCode code={fullCommand} language={commandLanguage} />
-          ) : (
-            fullCommand
-          )}
-        </pre>
+        <div className="overflow-hidden rounded-lg border border-chat-code-border bg-chat-code-surface">
+          <div className="flex items-center justify-between gap-2 border-b border-chat-code-border/70 px-2.5 py-1 text-2xs text-chat-foreground-faint">
+            <span className="font-medium uppercase tracking-wide">
+              {commandLanguage ?? 'command'}
+            </span>
+            <NativeChatCopyButton text={fullCommand} className="size-5" />
+          </div>
+          <pre
+            data-native-chat-code-content
+            className="max-h-64 overflow-auto whitespace-pre-wrap break-words p-2.5 font-mono text-chat-code text-chat-foreground scrollbar-sleek"
+          >
+            {commandLanguage ? (
+              <NativeChatHighlightedCode code={fullCommand} language={commandLanguage} />
+            ) : (
+              fullCommand
+            )}
+          </pre>
+        </div>
       ) : null}
       {body ? <NativeChatToolOutput body={body} /> : null}
     </div>
@@ -130,8 +139,9 @@ export function NativeChatToolLine({
         type="button"
         onClick={() => hasDetail && setExpanded(!expanded)}
         className={cn(
-          'group/tool-line group/timeline-row flex min-h-6.5 w-full items-center gap-1.5 rounded-md text-left font-sans text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-          hasDetail ? 'cursor-pointer' : 'cursor-default'
+          'group/tool-line group/timeline-row -mx-1.5 flex min-h-6.5 w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left font-sans text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+          hasDetail ? 'cursor-pointer hover:bg-accent/50' : 'cursor-default',
+          failed && 'bg-destructive/8 hover:bg-destructive/12'
         )}
         aria-expanded={hasDetail ? expanded : undefined}
         // Hover text, which screen readers read after the row's words.
@@ -142,11 +152,7 @@ export function NativeChatToolLine({
             mcpIdentity={block.mcpIdentity}
             rowWord={name}
             input={block.input}
-            className={
-              failed
-                ? 'text-destructive opacity-70 forced-colors:opacity-100'
-                : 'text-chat-foreground-faint'
-            }
+            className={failed ? 'text-destructive' : 'text-chat-foreground-faint'}
           />
         ) : (
           /* Translated result labels identify no tool category; reserve an empty slot for alignment. */
@@ -162,7 +168,10 @@ export function NativeChatToolLine({
           ) : (
             <span
               className={cn(
-                'text-chat-foreground-faint transition-colors group-hover/tool-line:text-chat-foreground',
+                'transition-colors',
+                failed
+                  ? 'text-destructive'
+                  : 'text-chat-foreground-faint group-hover/tool-line:text-chat-foreground',
                 label?.verb ? 'shrink-0' : 'min-w-0 truncate'
               )}
             >
@@ -185,6 +194,7 @@ export function NativeChatToolLine({
               dir={command === null ? undefined : 'auto'}
               className={cn(
                 TARGET_CLASS,
+                failed && 'text-destructive/90',
                 (found !== null || (expanded && command !== null && fullCommand === null)) &&
                   'whitespace-normal break-words'
               )}
@@ -195,6 +205,11 @@ export function NativeChatToolLine({
           ) : null}
           {isCall ? <NativeChatCommandMetadata block={block} /> : null}
         </span>
+        {failed ? (
+          <span className="shrink-0 rounded bg-destructive/15 px-1.5 py-0.5 text-2xs font-medium leading-none text-destructive">
+            {t('components.native-chat.tool.failedBadge', 'Failed')}
+          </span>
+        ) : null}
         {hasDetail ? (
           <NativeChatTimelineRightSlot kind="chevron" open={expanded} className="ms-0 size-3.5" />
         ) : null}

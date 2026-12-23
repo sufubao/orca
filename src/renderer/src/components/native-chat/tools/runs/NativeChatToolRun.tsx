@@ -2,7 +2,7 @@ import { useContext, useMemo } from 'react'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
-import { Check } from 'lucide-react'
+import { Check, ChevronRight, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
@@ -197,18 +197,27 @@ export function NativeChatToolRun({
               }
               setOpen(!open)
             }}
-            className="group/tool-run flex min-h-6 min-w-0 flex-1 items-baseline gap-1.5 rounded-md py-0.5 text-left text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="group/tool-run -mx-1.5 flex min-h-6 min-w-0 flex-1 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-sm leading-relaxed transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             aria-expanded={open}
             // Hover text, which screen readers read after the row's words.
             title={loneCommand ? truncateToolDetail(loneCommand.command) : undefined}
             aria-live="polite"
             data-native-chat-tool-run-state={live ? 'live' : 'settled'}
           >
-            {settledHeaderIcon ? (
-              <span className="flex h-[1lh] shrink-0 items-center self-start">
+            {live ? (
+              <span className="flex h-[1lh] shrink-0 items-center">
+                <Loader2
+                  aria-hidden
+                  className="size-3.5 shrink-0 text-chat-foreground-faint motion-safe:animate-spin"
+                />
+              </span>
+            ) : settledHeaderIcon ? (
+              <span className="flex h-[1lh] shrink-0 items-center">
                 <NativeChatToolRunIcon
                   iconName={settledHeaderIcon}
-                  className="text-chat-foreground-faint"
+                  className={
+                    failedCallCount > 0 ? 'text-destructive' : 'text-chat-foreground-faint'
+                  }
                 />
               </span>
             ) : null}
@@ -222,7 +231,7 @@ export function NativeChatToolRun({
                 commandWords && found === null ? 'truncate' : 'whitespace-normal break-words',
                 !commandWords && 'line-clamp-2',
                 live
-                  ? 'max-w-[72%] shrink-0 agent-working-pulse text-chat-foreground'
+                  ? 'max-w-[72%] shrink-0 text-chat-foreground'
                   : 'min-w-0 text-chat-foreground-faint group-hover/tool-run:text-chat-foreground'
               )}
             >
@@ -233,21 +242,28 @@ export function NativeChatToolRun({
               interrupted={interruptedCallCount}
             />
             {/* Mark only stated success after settlement; idle gaps between live calls are not completion. */}
-            {!live && runSucceeded ? (
-              <span className="flex h-[1lh] shrink-0 items-center self-start">
+            {!live && runSucceeded && failedCallCount === 0 ? (
+              <span className="flex h-[1lh] shrink-0 items-center">
                 <Check aria-hidden className="size-3 shrink-0 text-chat-foreground-faint" />
               </span>
             ) : null}
             {latestCallLabel ? (
               <span
                 className={cn(
-                  'min-w-0 font-sans text-xs text-chat-foreground-faint',
+                  'min-w-0 rounded bg-muted/60 px-1.5 py-0.5 font-sans text-2xs text-chat-foreground-faint',
                   found === null ? 'truncate' : 'break-words'
                 )}
               >
                 {found ?? latestCallLabel}
               </span>
             ) : null}
+            <ChevronRight
+              aria-hidden
+              className={cn(
+                'ml-auto size-3.5 shrink-0 text-chat-foreground-faint transition-transform duration-150 motion-reduce:transition-none',
+                open ? 'rotate-90 opacity-100' : 'opacity-60 group-hover/tool-run:opacity-100'
+              )}
+            />
           </button>
           <NativeChatBrowserRunPageButton calls={headerBlocks.filter(isToolCallBlock)} />
         </div>

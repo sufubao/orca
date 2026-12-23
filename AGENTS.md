@@ -62,3 +62,7 @@ Every change must consider these areas:
 ## Git / GitHub
 
 If changing code around `git`, `gh`, source-control, or review behavior read [`docs/agents-md-refs/git-workflow.md`](./docs/agents-md-refs/git-workflow.md).
+
+# Follow-up Prompts
+
+- After finishing edits, when asking the user whether to commit, repackage `/Applications/Orca.app`, push, or upgrade remote `orcad`, always invoke `ask_question` with actionable multiple-choice options instead of asking in plain text.
