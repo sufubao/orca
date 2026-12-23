@@ -22,10 +22,12 @@ export type NativeChatAppearanceSettings = {
 export type AgentDefaultSurface = 'chat' | 'terminal'
 
 export type NativeChatGlobalSettings = {
-  /** Unlisted agents follow this default; absent means terminal. */
+  /** Unlisted agents follow this default; absent means chat. */
   agentDefaultSurface?: AgentDefaultSurface
   /** A paired client saved agentDefaultSurface here, so a headless host's Terminal is a choice, not its untouched default. */
   agentDefaultSurfaceChosen?: boolean
+  /** One-shot migration marker after changing the default surface from terminal to chat. */
+  agentDefaultSurfaceDefaultedToChat?: boolean
   nativeChatAppearance?: NativeChatAppearanceSettings
   /** Off keeps chats unnamed without running a naming agent. Absent means on. */
   nativeChatAutoName?: boolean

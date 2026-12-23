@@ -129,7 +129,9 @@ export function agentSurfaceSettingsUpdate(
   surface: AgentSurface
 ): Partial<Pick<GlobalSettings, 'agentDefaultSurface'>> {
   const chat = surface === 'chat'
-  return (settings?.agentDefaultSurface === 'chat') === chat ? {} : { agentDefaultSurface: surface }
+  return (settings?.agentDefaultSurface !== 'terminal') === chat
+    ? {}
+    : { agentDefaultSurface: surface }
 }
 
 type SkippedOnboardingPreferenceOptions = {

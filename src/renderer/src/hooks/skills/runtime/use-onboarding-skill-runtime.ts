@@ -26,7 +26,7 @@ export function useOnboardingSkillRuntime() {
   const chatRequested = useAppStoreKey('settings', (settings) =>
     selectedAgent
       ? nativeChatPreferenceFor(settings, selectedAgent)
-      : settings?.agentDefaultSurface === 'chat'
+      : settings?.agentDefaultSurface !== 'terminal'
   )
   const hostAgentsVersion = useHostStructuredAgentsVersion()
   const desktopChatRequested = chatRequested && !isWebClientLocation()
