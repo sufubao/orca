@@ -25839,6 +25839,16 @@
     "editor": {
       "formatOnSave": {
         "failed": "无法格式化 {{file}}。将不经格式化直接保存：{{reason}}"
+      },
+      "python": {
+        "interpreter": "Python 解释器",
+        "language": "Python",
+        "hostUnavailable": "这台 Orca 主机上的 Python 环境暂时不可用。",
+        "serverUnavailable": "请在此工作区所在的主机上安装 basedpyright。",
+        "interpreterPath": "主机上的 Python 可执行文件路径",
+        "useInterpreter": "使用此路径",
+        "disableLanguageService": "关闭 Python 语言服务",
+        "selectionFailed": "无法选择此解释器。请检查主机上的可执行文件路径。"
       }
     },
     "tabGroup": {

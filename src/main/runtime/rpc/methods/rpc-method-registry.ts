@@ -79,6 +79,7 @@ import { AGENT_CONVERSATION_METHODS } from './agent-conversations/agent-conversa
 import { NOTIFICATION_METHODS } from './notifications/notifications'
 import { SESSION_TAB_OPEN_FILE_METHOD } from './session-tabs/session-tab-open-file-method'
 import { FILE_METHODS } from './files/files'
+import { PYTHON_LANGUAGE_METHODS } from './files/python-language-methods'
 import { GIT_METHODS } from './source-control/git/git'
 import { CLIPBOARD_METHODS } from './clipboard/clipboard'
 import { ORCAD_TERMINAL_CENSUS_METHODS } from './orcad/orcad-terminal-census'
@@ -193,6 +194,7 @@ const SERVICE_RPC_METHODS = [
   ...GITHUB_METHODS,
   ...NOTIFICATION_METHODS,
   ...FILE_METHODS,
+  ...PYTHON_LANGUAGE_METHODS,
   ...GIT_METHODS,
   ...CLIPBOARD_METHODS,
   ...TERMINAL_ORPHAN_METHODS,

@@ -32,6 +32,8 @@ import { editorArtifactSourceKey } from '../editor-artifact-upload'
 import { useEditorHeaderReloadControls } from '../../external-changes/reload-from-disk/EditorHeaderReloadControls'
 import type { EditorReloadUi } from '../../external-changes/reload-from-disk/editor-reload-from-disk-feedback'
 import { appStoreActions } from '@/store/actions'
+import { PythonInterpreterPicker } from './PythonInterpreterPicker'
+import { PYTHON_FILE_PATH } from '../../../../../../shared/rpc-contract/filesystem/python-language-params'
 
 const NO_CUSTOM_EDITOR_TITLES: Readonly<Record<CustomEditorToggleValue, string>> = {}
 
@@ -176,6 +178,14 @@ export function EditorPanelHeader({
         onOpenMarkdownPreview={onOpenMarkdownPreview}
         executableBitChange={executableBitChange}
       />
+      {activeFile.mode === 'edit' &&
+        !activeFile.terminalArtifactGrantId &&
+        PYTHON_FILE_PATH.test(activeFile.filePath) && (
+          <PythonInterpreterPicker
+            key={JSON.stringify([activeFile.runtimeEnvironmentId, activeFile.worktreeId])}
+            file={activeFile}
+          />
+        )}
       {isSingleDiff && (
         <SendNotesSlot className="ml-1">
           {/* Mount the menu only for a file with unsent notes; most diff headers have none. */}

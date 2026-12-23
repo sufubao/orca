@@ -545,6 +545,11 @@ import {
   TerminalArtifactFileChunk,
   TerminalArtifactFileWrite
 } from './filesystem/files-terminal-artifact-params'
+import {
+  PythonDefinitionQuery,
+  PythonDocumentQuery,
+  PythonInterpreterSelect
+} from './filesystem/python-language-params'
 import { BindableAccounts, ValidateAccountBinding } from './github/github-account-binding-params'
 import { UploadGitHubAttachment } from './github/github-attachment-params'
 import { CreateIssue, Issue, IssueComment, UpdateIssue } from './github/github-issue-params'
@@ -2438,6 +2443,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.list': null,
   'projectHostSetup.setupExistingFolder': ProjectHostSetupExistingFolder,
   'projectHostSetup.update': ProjectHostSetupUpdate,
+  'python.definitions': PythonDefinitionQuery,
+  'python.environments': WorktreeSelector,
+  'python.selectInterpreter': PythonInterpreterSelect,
+  'python.semanticTokens': PythonDocumentQuery,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
   'repo.add': RepoPath,

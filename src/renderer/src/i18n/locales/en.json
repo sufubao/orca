@@ -27045,6 +27045,16 @@
     "editor": {
       "formatOnSave": {
         "failed": "Could not format {{file}}. Saving without formatting: {{reason}}"
+      },
+      "python": {
+        "interpreter": "Python interpreter",
+        "language": "Python",
+        "hostUnavailable": "Python environments are unavailable on this Orca host.",
+        "serverUnavailable": "Install basedpyright on this workspace’s host.",
+        "interpreterPath": "Python executable path on host",
+        "useInterpreter": "Use path",
+        "disableLanguageService": "Disable Python language service",
+        "selectionFailed": "Could not select that interpreter. Check the executable path on the host."
       }
     },
     "contextualTours": {

@@ -34,9 +34,14 @@ export class RuntimeTerminalArtifacts {
     worktreeId: string
     absolutePath: string
     clientId?: string
+    readOnly?: true
+    requiredCanonicalPath?: string
   }): Promise<RuntimeTerminalPathResolution> {
     // Why: the grant binds the canonical path so later reads cannot be redirected through a symlink.
     const canonicalPath = await canonicalPathForArtifactComparison(args.absolutePath)
+    if (args.requiredCanonicalPath && canonicalPath !== args.requiredCanonicalPath) {
+      throw new Error('terminal_file_grant_mismatch')
+    }
     const { stats, contentDigest, contentBlocks, binary } =
       await statLocalTerminalArtifact(canonicalPath)
     const isDirectory = stats.isDirectory()
@@ -46,6 +51,7 @@ export class RuntimeTerminalArtifacts {
           worktreeId: args.worktreeId,
           absolutePath: canonicalPath,
           clientId: args.clientId,
+          readOnly: args.readOnly,
           stats,
           contentDigest,
           contentBlocks
@@ -63,6 +69,7 @@ export class RuntimeTerminalArtifacts {
             absolutePath: canonicalPath,
             grantId: grant.id,
             byteLength: stats.size,
+            ...(grant.readOnly ? { readOnly: true as const } : {}),
             // Why: a grant serves text only; a binary file opens where its bytes editors page it.
             ...(binary || isMobileBinaryPath(basename(canonicalPath))
               ? { binary: true as const }

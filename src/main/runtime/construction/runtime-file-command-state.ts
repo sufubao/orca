@@ -31,6 +31,8 @@ import {
 import { LazyRuntimeFileWatches } from '../files/watch/lazy-runtime-file-watches'
 import type { RuntimeFileCommandHost } from '../files/file-command-host'
 import { WindowsAntigravityPromptFileTracker } from '../terminal/input/windows-antigravity-prompt-file-tracker'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { RuntimePythonLanguage } from '../python/runtime-python-language'
 
 export abstract class OrcaRuntimeWithFileCommands extends OrcaRuntimeWithPreservedBranchCleanup {
   protected abstract hydrateHeadlessMobileSessionTabsFromWorkspaceSession(
@@ -141,6 +143,12 @@ export abstract class OrcaRuntimeWithFileCommands extends OrcaRuntimeWithPreserv
 
   protected readonly terminalArtifacts = new LazyRuntimeTerminalArtifacts(
     this.runtimeFileCommandHost
+  )
+
+  readonly pythonLanguage = new RuntimePythonLanguage(
+    this.runtimeFileCommandHost,
+    this.terminalArtifacts,
+    () => getAppEnvironment().getPath('userData')
   )
 
   protected readonly fileAccess = new LazyRuntimeFileAccess(this.runtimeFileCommandHost)

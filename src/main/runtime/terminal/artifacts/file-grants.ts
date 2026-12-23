@@ -33,6 +33,7 @@ export type TerminalFileGrant = {
   absolutePath: string
   provider: 'local'
   clientId?: string
+  readOnly?: boolean
   expiresAt: number
   statIdentity: string | null
   // Linux can reuse inodes and coarse mtimes; the digest catches same-size content swaps.
@@ -51,6 +52,7 @@ export class RuntimeTerminalFileGrants {
     worktreeId: string
     absolutePath: string
     clientId?: string
+    readOnly?: boolean
     stats: RuntimeFileStatLike
     contentDigest?: string | null
     contentBlocks?: TerminalFileContentBlocks | null
@@ -61,6 +63,7 @@ export class RuntimeTerminalFileGrants {
       absolutePath: args.absolutePath,
       provider: 'local',
       ...(args.clientId ? { clientId: args.clientId } : {}),
+      ...(args.readOnly ? { readOnly: true } : {}),
       expiresAt: Date.now() + TERMINAL_FILE_GRANT_TTL_MS,
       statIdentity: terminalFileStatIdentity(args.stats),
       contentDigest: args.contentDigest ?? null,

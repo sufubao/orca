@@ -34,6 +34,8 @@ import { installMonacoDiffViewportTokenization } from './monaco-diff-viewport-to
 import { installMonacoPeekReferencesPreviewOptions } from './monaco-peek-preview-options'
 import { installMonacoContextMenuPaste } from '@/components/editor/monaco/install-monaco-context-menu-paste'
 import { installMonacoAppMenuActions } from '@/components/editor/monaco/install-monaco-app-menu-actions'
+import { installPythonDefinitionProvider } from '@/components/editor/monaco/monaco-python-definition-provider'
+import { installPythonSemanticTokens } from '@/components/editor/monaco/monaco-python-semantic-tokens'
 import { runMonacoSetupSteps } from './monaco-setup-steps'
 import { installMonacoTsWorkerIdleStop } from './monaco-ts-worker-idle-stop'
 import { installMonacoCodeNavigation } from '../navigation/monaco-code-navigation'
@@ -128,6 +130,8 @@ runMonacoSetupSteps([
   ['diff editor disposal guard', () => installMonacoDiffEditorDisposalGuard(monaco)],
   ['diff viewport tokenization', () => installMonacoDiffViewportTokenization(monaco)],
   ['peek references preview options', installMonacoPeekReferencesPreviewOptions],
+  ['Python definition provider', () => installPythonDefinitionProvider(monaco)],
+  ['Python semantic tokens', () => installPythonSemanticTokens(monaco)],
   // Sandboxed navigator.clipboard blocks Monaco Paste; use trusted IPC as native Cmd+V does.
   ['context-menu paste', () => installMonacoContextMenuPaste(monaco)],
   ['TS worker idle stop', () => installMonacoTsWorkerIdleStop(monaco)],
