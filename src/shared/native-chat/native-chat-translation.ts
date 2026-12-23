@@ -6,10 +6,23 @@ export const CHAT_TRANSLATION_FAILED = { error: 'failed' } as const
 export const CHAT_TRANSLATION_HOST_UPDATE_REQUIRED = { error: 'host-update-required' } as const
 
 export type ChatTranslationLanguage = 'en' | 'zh'
+export type ChatTranslationPurpose = 'reply' | 'reasoning'
+export type ChatTranslationDisplayMode = 'replace' | 'bilingual'
 export type ChatTranslationResult =
   | { text: string }
   | { error: 'not-configured' | 'host-update-required' | 'failed' }
 export type ChatTranslationProvider = { baseUrl: string; model: string; hasApiKey: boolean }
+export type ChatTranslationModelsResult =
+  | { ok: true; models: string[] }
+  | { ok: false; error: 'invalid-url' | 'auth' | 'http' | 'network'; status?: number }
+export type ChatTranslationTestResult =
+  | { ok: true; latencyMs: number; sample: string }
+  | {
+      ok: false
+      error: 'not-configured' | 'invalid-url' | 'auth' | 'http' | 'network'
+      status?: number
+    }
+export type ChatTranslationCacheClearResult = { cleared: number }
 
 export const CHAT_TRANSLATION_SEGMENT_LIMIT = 2400
 export const CHAT_TRANSLATION_TEXT_LIMIT = 1_000_000

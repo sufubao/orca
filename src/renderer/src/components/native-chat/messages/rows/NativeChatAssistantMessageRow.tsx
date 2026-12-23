@@ -1,6 +1,7 @@
 import { ChatTranslationError } from '../../translation/ChatTranslationError'
 import { ChatTranslationButton } from '../../translation/ChatTranslationButton'
 import { useChatTranslation } from '../../translation/use-chat-translation'
+import { useChatTranslationDisplayMode } from '../../translation/chat-translation-preferences'
 import { useContext } from 'react'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { cn } from '@/lib/class-names'
@@ -92,6 +93,7 @@ export function NativeChatAssistantMessageRow({
     (endsResponse ?? (words.length > 0 && !continuesTurn)) &&
     (words.length > 0 || hasImages) &&
     activeTurnIsWorking !== true
+  const displayMode = useChatTranslationDisplayMode()
   const translationSource = withoutNativeChatVisualDirectiveLines(shownWords)
   const canTranslate =
     showControls && message.role === 'assistant' && translationSource.trim() !== ''
@@ -100,8 +102,10 @@ export function NativeChatAssistantMessageRow({
     source: translationSource,
     target: runtimeContext?.target,
     language: 'zh',
+    purpose: 'reply',
     scope: message.id
   })
+  const bilingual = displayMode === 'bilingual' && translation.text !== null
 
   return (
     <div
@@ -126,18 +130,37 @@ export function NativeChatAssistantMessageRow({
           rowKey={message.id}
           data-native-chat-find-entry={isSystem ? undefined : message.id}
           savedRevision={message.journalRevision}
-          content={translation.text ?? shownWords}
+          content={bilingual ? shownWords : (translation.text ?? shownWords)}
           variant="document"
           className="text-sm"
           renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
           linkifyFilePaths
           {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
           visualMessageId={
-            translation.text === null && message.role === 'assistant' ? message.id : undefined
+            (bilingual || translation.text === null) && message.role === 'assistant'
+              ? message.id
+              : undefined
           }
           // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
           streaming={streaming}
         />
+      ) : null}
+      {bilingual && translation.text ? (
+        <div className="mt-2 border-l-2 border-ring/40 pl-3">
+          <div className="mb-1 text-2xs font-medium text-chat-foreground-faint">
+            {t('components.native-chat.translation.labelZh', 'Translation')}
+          </div>
+          <NativeChatPacedMarkdown
+            rowKey={`${message.id}:zh`}
+            savedRevision={message.journalRevision}
+            content={translation.text}
+            variant="document"
+            className="text-sm"
+            renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
+            linkifyFilePaths
+            streaming={false}
+          />
+        </div>
       ) : null}
       {quiet.nothingToReport ? (
         <p className="text-xs text-chat-foreground-faint">
@@ -170,7 +193,11 @@ export function NativeChatAssistantMessageRow({
           )}
         />
       ) : null}
-      <ChatTranslationError error={translation.error} target={runtimeContext?.target} />
+      <ChatTranslationError
+        error={translation.error}
+        target={runtimeContext?.target}
+        onRetry={translation.retranslate}
+      />
     </div>
   )
 }

@@ -18,6 +18,7 @@ import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useSettingsDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { pluginAppThemeSlotUpdate } from '../../../../../shared/plugins/appearance/plugin-theme-settings'
 import { isPluginContentSwitchedOff } from '../../../../../shared/plugins/plugin-system-settings'
+import { isBuiltinAppThemeId } from '../../../../../shared/theme/builtin-app-themes'
 import { appStoreActions } from '@/store/actions'
 
 const appThemes = createPluginContentListStore<PluginThemeRegistration>({
@@ -81,6 +82,9 @@ export function usePluginAppThemeSync(): void {
       return undefined
     }
     const selected = dark ? settings.pluginAppThemeDark : settings.pluginAppThemeLight
+    if (isBuiltinAppThemeId(selected)) {
+      return selected
+    }
     return selected && !isPluginContentSwitchedOff(settings, selected) ? selected : null
   })
 

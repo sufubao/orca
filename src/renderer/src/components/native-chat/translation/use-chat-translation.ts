@@ -6,6 +6,7 @@ import {
   CHAT_TRANSLATION_TEXT_LIMIT,
   translateChatText,
   type ChatTranslationLanguage,
+  type ChatTranslationPurpose,
   type ChatTranslationResult
 } from '../../../../../shared/native-chat/native-chat-translation'
 
@@ -14,6 +15,7 @@ export function useChatTranslation({
   target,
   enabled,
   language,
+  purpose = 'reply',
   scope,
   onTranslated
 }: {
@@ -21,6 +23,7 @@ export function useChatTranslation({
   target: RuntimeClientTarget | undefined
   enabled: boolean
   language: ChatTranslationLanguage
+  purpose?: ChatTranslationPurpose
   scope: string
   onTranslated?: (text: string) => void
 }) {
@@ -34,7 +37,7 @@ export function useChatTranslation({
   } | null>(null)
   const environmentId = target?.kind === 'environment' ? target.environmentId : null
   const available = enabled && target !== undefined
-  const key = JSON.stringify([scope, environmentId, source, language, available])
+  const key = JSON.stringify([scope, environmentId, source, language, purpose, available])
   const shown = state?.key === key ? state : null
   const result = shown?.result
   if (state && !shown) {
@@ -47,7 +50,7 @@ export function useChatTranslation({
     }
   }, [key])
 
-  const start = (): void => {
+  const run = (bypassCache: boolean): void => {
     if (
       !available ||
       !target ||
@@ -55,10 +58,6 @@ export function useChatTranslation({
       source.length > CHAT_TRANSLATION_TEXT_LIMIT ||
       active.current
     ) {
-      return
-    }
-    if (result && 'text' in result && !onTranslated) {
-      setState({ key, result, showing: !shown?.showing })
       return
     }
     const controller = new AbortController()
@@ -70,7 +69,12 @@ export function useChatTranslation({
         callRuntimeRpc<ChatTranslationResult>(
           target,
           'nativeChat.translate',
-          { text, target: language },
+          {
+            text,
+            target: language,
+            ...(purpose !== 'reply' ? { purpose } : {}),
+            ...(bypassCache ? { bypassCache: true } : {})
+          },
           {
             signal: controller.signal,
             timeoutMs: 30_000
@@ -101,12 +105,27 @@ export function useChatTranslation({
         }
       })
   }
+
+  const start = (): void => {
+    if (result && 'text' in result && !onTranslated) {
+      setState({ key, result, showing: !shown?.showing })
+      return
+    }
+    run(false)
+  }
+
+  const retranslate = (): void => {
+    run(true)
+  }
+
   return {
     start,
+    retranslate,
     error: result && 'error' in result ? result.error : null,
     pending: shown?.pending === true,
     progress: shown?.progress,
     showing: shown?.showing === true,
+    hasTranslation: Boolean(result && 'text' in result),
     text: shown?.showing && result && 'text' in result ? result.text : null,
     disabled: !available || !source.trim() || source.length > CHAT_TRANSLATION_TEXT_LIMIT
   }

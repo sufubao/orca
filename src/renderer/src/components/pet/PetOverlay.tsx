@@ -25,6 +25,7 @@ export function PetOverlay(): React.JSX.Element {
     saveStoredPosition(preferredPosition)
   }, [dragging, preferredPosition])
 
+
   return (
     // Only the content-fit wrapper takes pointer events so empty overlay space cannot block app chrome.
     <div

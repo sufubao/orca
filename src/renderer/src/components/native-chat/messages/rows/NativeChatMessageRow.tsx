@@ -392,6 +392,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
           message={message}
           turnIsWorking={activeTurnIsWorking}
           markdown={markdown}
+          runtimeTarget={runtimeContext?.target}
         />
       </div>
     )

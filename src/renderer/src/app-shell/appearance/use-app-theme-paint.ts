@@ -3,6 +3,10 @@ import { useShallow } from '@/store/shallow'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { MATCH_TERMINAL_APP_THEME } from '../../../../shared/plugins/appearance/plugin-theme-settings'
 import type { PluginThemeRegistration } from '../../../../shared/plugins/artifacts/plugin-theme-artifact'
+import {
+  findBuiltinAppTheme,
+  type BuiltinAppTheme
+} from '../../../../shared/theme/builtin-app-themes'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePluginThemeStore, usePluginThemes } from '../../store/plugins/appearance/plugin-themes'
 import { useDocumentDarkTheme, useSettingsDarkTheme } from '@/hooks/theme/use-document-dark-theme'
@@ -58,7 +62,7 @@ export type AppThemePaintState = {
   theme: GlobalSettings['theme'] | undefined
   dark: boolean
   requestedDark: boolean
-  appTheme: TerminalAppTheme | PluginThemeRegistration | null
+  appTheme: TerminalAppTheme | BuiltinAppTheme | PluginThemeRegistration | null
   pluginTheme: PluginThemeRegistration | null
   pluginThemes: PluginThemeRegistration[]
   pluginThemesLoaded: boolean
@@ -78,6 +82,7 @@ export function useAppThemePaint(): AppThemePaintState {
   )
   const pluginThemes = usePluginThemes()
   const matchTerminal = selected === MATCH_TERMINAL_APP_THEME
+  const builtinTheme = findBuiltinAppTheme(selected, dark ? 'dark' : 'light')
   const terminalTheme = useTerminalAppTheme(matchTerminal, requestedDark)
   // Why find by id: a disabled or removed plugin drops out of the list, which restores built-in colors.
   const pluginTheme =
@@ -85,10 +90,14 @@ export function useAppThemePaint(): AppThemePaintState {
   // Why match the mode, like plugin themes: a capture's --theme paints that mode even where
   // Match Terminal follows a terminal of the other.
   const terminalPaints = terminalTheme !== null && (terminalTheme.base === 'dark') === dark
-  const appTheme = matchTerminal ? (terminalPaints ? terminalTheme : null) : pluginTheme
-  // Why Match Terminal needn't wait: it derives from settings alone, not the plugin list.
+  const appTheme = matchTerminal
+    ? terminalPaints
+      ? terminalTheme
+      : null
+    : (builtinTheme ?? pluginTheme)
+  // Why Match Terminal / built-in presets needn't wait: neither depends on plugin discovery.
   const pluginThemesLoaded = usePluginThemeStore((s) => s.loaded)
-  const ready = matchTerminal || pluginThemesLoaded
+  const ready = matchTerminal || builtinTheme !== null || pluginThemesLoaded
   const appPainted = useRef<Readonly<Record<string, string>>>({})
 
   useEffect(() => {

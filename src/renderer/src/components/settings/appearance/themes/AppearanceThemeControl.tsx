@@ -7,6 +7,10 @@ import {
   MATCH_TERMINAL_APP_THEME,
   pluginAppThemeSlotUpdate
 } from '../../../../../../shared/plugins/appearance/plugin-theme-settings'
+import {
+  findBuiltinAppTheme,
+  listBuiltinAppThemes
+} from '../../../../../../shared/theme/builtin-app-themes'
 import { Button } from '../../../ui/button'
 import {
   SettingsSearchableSelect,
@@ -178,9 +182,13 @@ export function AppearanceThemeSlotSelect({
   const catalog = useCatalogAppThemes(base, allThemes, settings.pluginSystemEnabled === true)
   const pluginTerminalThemes = usePluginTerminalThemes()
   const selectedId = base === 'dark' ? settings.pluginAppThemeDark : settings.pluginAppThemeLight
+  const builtinThemes = listBuiltinAppThemes(base)
+  const activeBuiltin = findBuiltinAppTheme(selectedId, base)
   const active = themes.find((theme) => theme.id === selectedId)
   const value =
-    selectedId === MATCH_TERMINAL_APP_THEME ? MATCH_TERMINAL_APP_THEME : (active?.id ?? BUILT_IN)
+    selectedId === MATCH_TERMINAL_APP_THEME
+      ? MATCH_TERMINAL_APP_THEME
+      : (activeBuiltin?.id ?? active?.id ?? BUILT_IN)
   const terminal = active ? pluginTerminalFor(active, pluginTerminalThemes) : null
   const terminalInUse =
     terminal !== null && isPluginTerminalThemeSelected(settings, terminal, base === 'dark')
@@ -201,12 +209,13 @@ export function AppearanceThemeSlotSelect({
           if (catalog.pick(next)) {
             return
           }
+          const resolvedBuiltin = findBuiltinAppTheme(next, base)
           updateSettings(
             pluginAppThemeSlotUpdate(
               base,
               next === MATCH_TERMINAL_APP_THEME
                 ? MATCH_TERMINAL_APP_THEME
-                : (themes.find((theme) => theme.id === next)?.id ?? null)
+                : (resolvedBuiltin?.id ?? themes.find((theme) => theme.id === next)?.id ?? null)
             )
           )
         }}
@@ -229,6 +238,16 @@ export function AppearanceThemeSlotSelect({
                 )
               }
             ]
+          },
+          {
+            key: 'presets',
+            heading: t('settings.appearance.presets.heading', 'Presets'),
+            options: builtinThemes.map((theme) => ({
+              value: theme.id,
+              label: t(theme.labelKey, theme.label),
+              keywords: [theme.base, theme.label],
+              icon: <ThemeColorSwatch background={theme.background} accent={theme.accent} />
+            }))
           },
           ...pluginThemeGroups(themes, labels, t),
           {

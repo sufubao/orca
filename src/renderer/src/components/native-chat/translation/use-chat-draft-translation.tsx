@@ -48,7 +48,11 @@ export function useChatDraftTranslation({
       <ChatTranslationButton direction="draft" translation={translation} />
     ) : undefined,
     translationError: translation.error ? (
-      <ChatTranslationError error={translation.error} target={owner?.target} />
+      <ChatTranslationError
+        error={translation.error}
+        target={owner?.target}
+        onRetry={translation.retranslate}
+      />
     ) : undefined
   }
 }

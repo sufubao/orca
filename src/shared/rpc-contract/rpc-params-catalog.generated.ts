@@ -792,7 +792,9 @@ import {
 import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-chat-params'
 import {
   NativeChatTranslate,
-  NativeChatTranslationProviderInput
+  NativeChatTranslationModelsInput,
+  NativeChatTranslationProviderInput,
+  NativeChatTranslationTestInput
 } from './native-chat/native-chat-translation-params'
 import {
   NotificationGetMissedSinceParams,
@@ -2275,8 +2277,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'nativeChat.subscribe': NativeChatSession,
   'nativeChat.translate': NativeChatTranslate,
   'nativeChat.translationProvider.clear': null,
+  'nativeChat.translationProvider.clearCache': null,
+  'nativeChat.translationProvider.listModels': NativeChatTranslationModelsInput,
   'nativeChat.translationProvider.save': NativeChatTranslationProviderInput,
   'nativeChat.translationProvider.status': null,
+  'nativeChat.translationProvider.test': NativeChatTranslationTestInput,
   'nativeChat.unsubscribe': NativeChatUnsubscribe,
   'network.browserTunnel': BrowserNetworkTunnelAttachParams,
   'network.portForward': NetworkPortForwardAttachParams,

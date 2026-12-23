@@ -1233,7 +1233,23 @@
         "remove": "Remove",
         "save": "Save",
         "keepKey": "Keep saved key",
-        "optional": "Optional"
+        "optional": "Optional",
+        "fetchModels": "Fetch models",
+        "modelsLoaded": "Loaded {{count}} models.",
+        "noModels": "Endpoint returned no models.",
+        "modelsFailed": "Could not load models from endpoint.",
+        "authFailed": "Authentication failed. Check the API key.",
+        "invalidUrl": "Enter a valid HTTP or HTTPS base URL.",
+        "test": "Test",
+        "testOk": "Connected in {{ms}} ms: “{{sample}}”",
+        "testFailed": "Connection test failed.",
+        "clearCache": "Clear cache",
+        "cacheCleared": "Cleared {{count}} cached entries.",
+        "cacheClearFailed": "Could not clear cache.",
+        "displayMode": "Display mode",
+        "displayModeDescription": "Show only the translation or stack it below the original text.",
+        "modeReplace": "Replace",
+        "modeBilingual": "Bilingual"
       }
     },
     "terminal": {
@@ -1481,6 +1497,13 @@
         "selectedSource": "Selected Warp themes",
         "singleTheme": "Warp theme",
         "themesLabel": "Warp themes"
+      },
+      "presets": {
+        "heading": "Presets",
+        "obsidianDark": "Obsidian Dark",
+        "warmCharcoal": "Warm Charcoal",
+        "daylightCrystal": "Daylight Crystal",
+        "warmAlabaster": "Warm Alabaster"
       }
     },
     "browser": {
@@ -25756,7 +25779,11 @@
         "progress": "Translating {{done}}/{{total}}",
         "notConfigured": "Set up a translation provider on this host.",
         "configure": "Open translation settings",
-        "failed": "Translation failed. Try again."
+        "failed": "Translation failed. Try again.",
+        "reasoning": "Translate reasoning to Chinese",
+        "retranslate": "Re-translate",
+        "retry": "Retry",
+        "labelZh": "Translation"
       }
     },
     "tab": {
@@ -31271,6 +31298,18 @@
     "defaultLabels": {
       "image": "Custom pet",
       "bundle": "Pet bundle"
+    },
+    "pixel": {
+      "groupLabel": "Pixel companions",
+      "crab": "Pixel Crab",
+      "cat": "Pixel Cat",
+      "dragon": "Pixel Dragon",
+      "whale": "Pixel Whale"
+    },
+    "status": {
+      "waiting": "Waiting",
+      "review": "Ready",
+      "working": "Working"
     }
   },
   "diffComments": {

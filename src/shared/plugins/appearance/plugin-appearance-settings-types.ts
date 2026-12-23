@@ -3,8 +3,8 @@ import type { TerminalPluginPalette } from '../../terminal-themes/terminal-color
 /** A code editor theme: a plugin app theme of either base, or the built-in light or dark colors. */
 export type CodeEditorThemeChoice = 'light' | 'dark' | `plugin:${string}`
 
-/** An app theme slot's source: a plugin theme's id, or colors derived from the active terminal theme. */
-export type AppThemeSlotSelection = `plugin:${string}` | 'match-terminal'
+/** An app theme slot's source: a plugin theme's id, a built-in preset, or colors derived from the active terminal theme. */
+export type AppThemeSlotSelection = `plugin:${string}` | `builtin:${string}` | 'match-terminal'
 
 /** Appearance choices that come from plugins. */
 export type PluginAppearanceSettings = {

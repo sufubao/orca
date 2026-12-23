@@ -1,12 +1,17 @@
 import { defineMethod } from '../../core'
 import {
   NativeChatTranslate,
-  NativeChatTranslationProviderInput
+  NativeChatTranslationModelsInput,
+  NativeChatTranslationProviderInput,
+  NativeChatTranslationTestInput
 } from '../../../../../shared/rpc-contract/native-chat/native-chat-translation-params'
 import {
   chatTranslationProviderStatus,
+  clearChatTranslationCache,
   clearChatTranslationProvider,
+  listChatTranslationModels,
   saveChatTranslationProvider,
+  testChatTranslationProvider,
   translateChatSegment
 } from '../../../../native-chat/translation/chat-translation-host'
 
@@ -16,7 +21,11 @@ export const NATIVE_CHAT_TRANSLATION_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: NativeChatTranslate,
-    handler: (params, { signal }) => translateChatSegment(params.text, params.target, signal)
+    handler: (params, { signal }) =>
+      translateChatSegment(params.text, params.target, signal, {
+        purpose: params.purpose,
+        bypassCache: params.bypassCache
+      })
   }),
   defineMethod({
     name: 'nativeChat.translationProvider.status',
@@ -44,5 +53,26 @@ export const NATIVE_CHAT_TRANSLATION_METHODS = [
       await clearChatTranslationProvider()
       return chatTranslationProviderStatus()
     }
+  }),
+  defineMethod({
+    name: 'nativeChat.translationProvider.listModels',
+    permission: 'settings-write',
+    share: 'not-shared',
+    params: NativeChatTranslationModelsInput,
+    handler: (params, { signal }) => listChatTranslationModels(params, signal)
+  }),
+  defineMethod({
+    name: 'nativeChat.translationProvider.test',
+    permission: 'settings-write',
+    share: 'not-shared',
+    params: NativeChatTranslationTestInput,
+    handler: (params, { signal }) => testChatTranslationProvider(params, signal)
+  }),
+  defineMethod({
+    name: 'nativeChat.translationProvider.clearCache',
+    permission: 'settings-write',
+    share: 'not-shared',
+    params: null,
+    handler: clearChatTranslationCache
   })
 ]

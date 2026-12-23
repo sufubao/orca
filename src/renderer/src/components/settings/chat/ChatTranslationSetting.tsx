@@ -1,17 +1,27 @@
 import { useEffect, useId, useState } from 'react'
+import { Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { isChatTranslationHostUpdateRequired } from '../../native-chat/translation/chat-translation-rpc-error'
-import { useAppStore } from '../../../store/index'
-import { SettingsRow } from '../form-controls/SettingsFormControls'
+import {
+  setChatTranslationDisplayMode,
+  useChatTranslationDisplayMode
+} from '../../native-chat/translation/chat-translation-preferences'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { SettingsRow, SettingsSegmentedControl } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
+import { ChatTranslationFormActions } from './ChatTranslationFormActions'
 import {
   CHAT_TRANSLATION_SETTINGS_ID,
-  type ChatTranslationProvider
+  type ChatTranslationCacheClearResult,
+  type ChatTranslationDisplayMode,
+  type ChatTranslationModelsResult,
+  type ChatTranslationProvider,
+  type ChatTranslationTestResult
 } from '../../../../../shared/native-chat/native-chat-translation'
 
 export function getChatTranslationSearchEntry(t: Translate) {
@@ -28,11 +38,14 @@ export function getChatTranslationSearchEntry(t: Translate) {
 function TranslationProviderForm({ target }: Pick<SettingsHostScope, 'target'>) {
   const t = useTranslate()
   const id = useId()
+  const displayMode = useChatTranslationDisplayMode()
   const [provider, setProvider] = useState<ChatTranslationProvider | null>(null)
   const [baseUrl, setBaseUrl] = useState('')
   const [model, setModel] = useState('')
   const [apiKey, setApiKey] = useState('')
-  const [status, setStatus] = useState<'loading' | 'ready' | 'saving' | 'unsupported'>('loading')
+  const [models, setModels] = useState<string[]>([])
+  const [busy, setBusy] = useState<null | 'saving' | 'models' | 'testing' | 'clearing'>(null)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'unsupported'>('loading')
   const [notice, setNotice] = useState<string | null>(null)
   const environmentId = target.kind === 'environment' ? target.environmentId : undefined
 
@@ -66,7 +79,7 @@ function TranslationProviderForm({ target }: Pick<SettingsHostScope, 'target'>) 
   }, [environmentId])
 
   const save = async (clear: boolean): Promise<void> => {
-    setStatus('saving')
+    setBusy('saving')
     setNotice(null)
     try {
       const next = await callRuntimeRpc<ChatTranslationProvider | null>(
@@ -81,7 +94,126 @@ function TranslationProviderForm({ target }: Pick<SettingsHostScope, 'target'>) 
         t('settings.chat.translation.saveFailed', 'Check the provider settings and try again.')
       )
     } finally {
-      setStatus('ready')
+      setBusy(null)
+    }
+  }
+
+  const formatError = (
+    error: 'auth' | 'invalid-url' | 'http' | 'network' | 'not-configured',
+    fallbackKey: string,
+    fallbackText: string
+  ): string =>
+    error === 'auth'
+      ? t('settings.chat.translation.authFailed', 'Authentication failed. Check the API key.')
+      : error === 'invalid-url'
+        ? t('settings.chat.translation.invalidUrl', 'Enter a valid HTTP or HTTPS base URL.')
+        : t(fallbackKey, fallbackText)
+
+  const handleActionError = (error: unknown, fallbackKey: string, fallbackText: string): string =>
+    isChatTranslationHostUpdateRequired(error)
+      ? t(
+          'settings.chat.translation.updateHost',
+          'Update Orca on this host to configure translation.'
+        )
+      : t(fallbackKey, fallbackText)
+
+  const fetchModels = async (): Promise<void> => {
+    if (!baseUrl.trim()) {
+      return
+    }
+    setBusy('models')
+    setNotice(null)
+    try {
+      const result = await callRuntimeRpc<ChatTranslationModelsResult>(
+        target,
+        'nativeChat.translationProvider.listModels',
+        { baseUrl, apiKey }
+      )
+      if (result.ok) {
+        setModels(result.models)
+        if (result.models.length > 0 && !model.trim()) {
+          setModel(result.models[0]!)
+        }
+        setNotice(
+          result.models.length > 0
+            ? t('settings.chat.translation.modelsLoaded', 'Loaded {{count}} models.', {
+                count: result.models.length
+              })
+            : t('settings.chat.translation.noModels', 'Endpoint returned no models.')
+        )
+      } else {
+        setNotice(
+          formatError(
+            result.error,
+            'settings.chat.translation.modelsFailed',
+            'Could not load models from endpoint.'
+          )
+        )
+      }
+    } catch (error) {
+      setNotice(
+        handleActionError(
+          error,
+          'settings.chat.translation.modelsFailed',
+          'Could not load models from endpoint.'
+        )
+      )
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const testConnection = async (): Promise<void> => {
+    if (!baseUrl.trim() || !model.trim()) {
+      return
+    }
+    setBusy('testing')
+    setNotice(null)
+    try {
+      const result = await callRuntimeRpc<ChatTranslationTestResult>(
+        target,
+        'nativeChat.translationProvider.test',
+        { baseUrl, model, apiKey }
+      )
+      setNotice(
+        result.ok
+          ? t('settings.chat.translation.testOk', 'Connected in {{ms}} ms: “{{sample}}”', {
+              ms: result.latencyMs,
+              sample: result.sample
+            })
+          : formatError(
+              result.error,
+              'settings.chat.translation.testFailed',
+              'Connection test failed.'
+            )
+      )
+    } catch (error) {
+      setNotice(
+        handleActionError(error, 'settings.chat.translation.testFailed', 'Connection test failed.')
+      )
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const clearCache = async (): Promise<void> => {
+    setBusy('clearing')
+    setNotice(null)
+    try {
+      const result = await callRuntimeRpc<ChatTranslationCacheClearResult>(
+        target,
+        'nativeChat.translationProvider.clearCache',
+        undefined
+      )
+      setNotice(
+        t('settings.chat.translation.cacheCleared', 'Cleared {{count}} cached entries.', {
+          count: result.cleared
+        })
+      )
+    } catch {
+      setNotice(t('settings.chat.translation.cacheClearFailed', 'Could not clear cache.'))
+    } finally {
+      setBusy(null)
     }
   }
 
@@ -96,7 +228,7 @@ function TranslationProviderForm({ target }: Pick<SettingsHostScope, 'target'>) 
       />
     )
   }
-  const disabled = status !== 'ready'
+  const disabled = status !== 'ready' || busy !== null
   return (
     <form
       onSubmit={(event) => {
@@ -129,16 +261,41 @@ function TranslationProviderForm({ target }: Pick<SettingsHostScope, 'target'>) 
         label={t('settings.chat.translation.model', 'Model')}
         htmlFor={`${id}-model`}
         control={
-          <Input
-            id={`${id}-model`}
-            className="w-60 max-w-full"
-            value={model}
-            spellCheck={false}
-            required
-            maxLength={256}
-            disabled={disabled}
-            onChange={(event) => setModel(event.target.value)}
-          />
+          <div className="flex items-center gap-1.5">
+            <Input
+              id={`${id}-model`}
+              list={`${id}-models`}
+              className="w-60 max-w-full"
+              value={model}
+              spellCheck={false}
+              required
+              maxLength={256}
+              disabled={disabled}
+              onChange={(event) => setModel(event.target.value)}
+            />
+            {models.length > 0 ? (
+              <datalist id={`${id}-models`}>
+                {models.map((entry) => (
+                  <option key={entry} value={entry} />
+                ))}
+              </datalist>
+            ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label={t('settings.chat.translation.fetchModels', 'Fetch models')}
+              title={t('settings.chat.translation.fetchModels', 'Fetch models')}
+              disabled={disabled || !baseUrl.trim()}
+              onClick={() => void fetchModels()}
+            >
+              {busy === 'models' ? (
+                <Loader2 className="size-3.5 motion-safe:animate-spin" />
+              ) : (
+                <RefreshCw className="size-3.5" />
+              )}
+            </Button>
+          </div>
         }
       />
       <SettingsRow
@@ -163,31 +320,38 @@ function TranslationProviderForm({ target }: Pick<SettingsHostScope, 'target'>) 
         }
       />
       <SettingsRow
-        label={
-          notice ? (
-            <span role="status" className="text-muted-foreground">
-              {notice}
-            </span>
-          ) : null
-        }
+        label={t('settings.chat.translation.displayMode', 'Display mode')}
+        description={t(
+          'settings.chat.translation.displayModeDescription',
+          'Show only the translation or stack it below the original text.'
+        )}
         control={
-          <div className="flex gap-2">
-            {provider ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={disabled}
-                onClick={() => void save(true)}
-              >
-                {t('settings.chat.translation.remove', 'Remove')}
-              </Button>
-            ) : null}
-            <Button type="submit" size="sm" disabled={disabled || !baseUrl.trim() || !model.trim()}>
-              {t('settings.chat.translation.save', 'Save')}
-            </Button>
-          </div>
+          <SettingsSegmentedControl<ChatTranslationDisplayMode>
+            ariaLabel={t('settings.chat.translation.displayMode', 'Display mode')}
+            value={displayMode}
+            onChange={setChatTranslationDisplayMode}
+            options={[
+              {
+                value: 'replace',
+                label: t('settings.chat.translation.modeReplace', 'Replace')
+              },
+              {
+                value: 'bilingual',
+                label: t('settings.chat.translation.modeBilingual', 'Bilingual')
+              }
+            ]}
+          />
         }
+      />
+      <ChatTranslationFormActions
+        busy={busy}
+        disabled={disabled}
+        canSubmit={Boolean(baseUrl.trim() && model.trim())}
+        hasProvider={Boolean(provider)}
+        notice={notice}
+        onClearCache={() => void clearCache()}
+        onTest={() => void testConnection()}
+        onRemove={() => void save(true)}
       />
     </form>
   )
@@ -201,7 +365,7 @@ export function ChatTranslationSetting({
   forceVisible: boolean
 }) {
   const t = useTranslate()
-  const query = useAppStore((state) => state.settingsSearchQuery)
+  const query = useAppStoreKey('settingsSearchQuery')
   const entry = getChatTranslationSearchEntry(t)
   if (!hostScope.available || (!forceVisible && !matchesSettingsSearch(query, [entry]))) {
     return null

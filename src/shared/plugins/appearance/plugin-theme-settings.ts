@@ -4,6 +4,7 @@ import type {
   CodeEditorThemeChoice
 } from './plugin-appearance-settings-types'
 import type { TerminalPluginPalette } from '../../terminal-themes/terminal-color-overrides'
+import { isBuiltinAppThemeId } from '../../theme/builtin-app-themes'
 import {
   hasUsableTerminalThemeColors,
   normalizeTerminalColorOverrides
@@ -74,7 +75,13 @@ function palettes(value: unknown): TerminalPluginPalette[] {
 }
 
 function appThemeSlot(value: unknown): AppThemeSlotSelection | null {
-  return value === MATCH_TERMINAL_APP_THEME ? MATCH_TERMINAL_APP_THEME : contentId(value)
+  if (value === MATCH_TERMINAL_APP_THEME) {
+    return MATCH_TERMINAL_APP_THEME
+  }
+  if (isBuiltinAppThemeId(value)) {
+    return value
+  }
+  return contentId(value)
 }
 
 /** Unvalidated plugin theme keys as a settings write or load carries them. */

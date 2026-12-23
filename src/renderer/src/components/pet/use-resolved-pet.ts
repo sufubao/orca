@@ -3,6 +3,7 @@ import type { CustomPet } from '../../../../shared/pets/pet-types'
 import { applyCodexSpriteTimingDefaults } from '../../../../shared/pets/codex-pet-sprite-defaults'
 import { DEFAULT_PET_ID, isBundledPetId } from './pet-model-ids'
 import { BUNDLED_PET_URLS, bundledPetUrl } from './pet-model-urls'
+import { findBundledPixelPetAsset } from './pixel-pets'
 import {
   detectedSpriteCache,
   loadCustomBlobUrl,
@@ -85,6 +86,10 @@ export function useResolvedPet(petId: string, custom: CustomPet | null | undefin
   }, [customId, customFileName, customMime, customKind, customSpriteFps, customHasManifestSprite])
 
   if (bundled) {
+    const pixel = findBundledPixelPetAsset(petId)
+    if (pixel?.sprite) {
+      return { url: pixel.url, ready: true, sprite: pixel.sprite, detected: null }
+    }
     return { url: bundledPetUrl(petId), ready: true, sprite: null, detected: null }
   }
   if (customMeta && customUrl) {

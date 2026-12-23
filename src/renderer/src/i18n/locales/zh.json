@@ -129,7 +129,23 @@
         "remove": "移除",
         "save": "保存",
         "keepKey": "保留已保存的密钥",
-        "optional": "可选"
+        "optional": "可选",
+        "fetchModels": "拉取模型",
+        "modelsLoaded": "已加载 {{count}} 个模型。",
+        "noModels": "该接口未返回可用模型。",
+        "modelsFailed": "无法从该接口获取模型列表。",
+        "authFailed": "鉴权失败，请检查 API 密钥。",
+        "invalidUrl": "请输入有效的 HTTP 或 HTTPS 基础 URL。",
+        "test": "测试",
+        "testOk": "连接成功（{{ms}} ms）：“{{sample}}”",
+        "testFailed": "连接测试失败。",
+        "clearCache": "清空缓存",
+        "cacheCleared": "已清空 {{count}} 条缓存。",
+        "cacheClearFailed": "无法清空缓存。",
+        "displayMode": "显示模式",
+        "displayModeDescription": "仅显示译文，或在原文下方双语堆叠显示。",
+        "modeReplace": "替换",
+        "modeBilingual": "双语"
       }
     },
     "terminal": {
@@ -367,6 +383,13 @@
         "selectedSource": "已选 Warp 主题",
         "singleTheme": "Warp 主题",
         "themesLabel": "Warp 主题"
+      },
+      "presets": {
+        "heading": "预设主题",
+        "obsidianDark": "黑曜石深色",
+        "warmCharcoal": "暖炭深色",
+        "daylightCrystal": "晶透浅色",
+        "warmAlabaster": "暖雪花石"
       }
     },
     "browser": {
@@ -24443,7 +24466,11 @@
         "progress": "正在翻译 {{done}}/{{total}}",
         "notConfigured": "请在此主机上配置翻译服务。",
         "configure": "打开翻译设置",
-        "failed": "翻译失败。请重试。"
+        "failed": "翻译失败。请重试。",
+        "reasoning": "将思考过程译成中文",
+        "retranslate": "重新翻译",
+        "retry": "重试",
+        "labelZh": "译文"
       }
     },
     "tab": {
@@ -31051,6 +31078,18 @@
     "defaultLabels": {
       "image": "自定义宠物",
       "bundle": "宠物包"
+    },
+    "pixel": {
+      "groupLabel": "像素伙伴",
+      "crab": "像素小蟹",
+      "cat": "像素小猫",
+      "dragon": "像素小龙",
+      "whale": "像素小鲸"
+    },
+    "status": {
+      "waiting": "等待中",
+      "review": "待查看",
+      "working": "工作中"
     }
   },
   "diffComments": {

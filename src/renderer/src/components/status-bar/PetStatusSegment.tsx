@@ -214,7 +214,7 @@ function PetStatusSegmentInner(): React.JSX.Element {
           {/* Portal the submenu out of the parent content’s scroll clipping. */}
           <DropdownMenuPortal>
             <DropdownMenuSubContent className="min-w-[220px]">
-              {BUNDLED_PETS.map((pet) => {
+              {BUNDLED_PETS.filter((pet) => !pet.pixel).map((pet) => {
                 const selected = pet.id === petId
                 return (
                   <DropdownMenuItem
@@ -229,6 +229,38 @@ function PetStatusSegmentInner(): React.JSX.Element {
                     <span className="flex w-4 items-center justify-center">
                       {selected ? <Check className="size-3.5" aria-hidden /> : null}
                     </span>
+                    {pet.label}
+                  </DropdownMenuItem>
+                )
+              })}
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[11px] font-medium text-muted-foreground">
+                {t('pet.pixel.groupLabel', 'Pixel companions')}
+              </DropdownMenuLabel>
+              {BUNDLED_PETS.filter((pet) => pet.pixel).map((pet) => {
+                const selected = pet.id === petId
+                return (
+                  <DropdownMenuItem
+                    key={pet.id}
+                    onSelect={() => {
+                      if (!petVisible) {
+                        setPetVisible(true)
+                      }
+                      setPetId(pet.id)
+                    }}
+                  >
+                    <span className="flex w-4 items-center justify-center">
+                      {selected ? <Check className="size-3.5" aria-hidden /> : null}
+                    </span>
+                    {pet.previewUrl ? (
+                      <img
+                        src={pet.previewUrl}
+                        alt=""
+                        className="size-4 shrink-0"
+                        style={{ imageRendering: 'pixelated' }}
+                        draggable={false}
+                      />
+                    ) : null}
                     {pet.label}
                   </DropdownMenuItem>
                 )

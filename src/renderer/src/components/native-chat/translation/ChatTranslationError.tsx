@@ -9,10 +9,12 @@ import {
 
 export function ChatTranslationError({
   error,
-  target
+  target,
+  onRetry
 }: {
   error: Extract<ChatTranslationResult, { error: string }>['error'] | null
   target: RuntimeClientTarget | undefined
+  onRetry?: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
   if (!error) {
@@ -51,7 +53,16 @@ export function ChatTranslationError({
           'Update Orca on this host to configure translation.'
         )
       ) : (
-        t('components.native-chat.translation.failed', 'Translation failed. Try again.')
+        <>
+          <span>
+            {t('components.native-chat.translation.failed', 'Translation failed. Try again.')}
+          </span>
+          {onRetry ? (
+            <Button type="button" variant="link-underlined" size="inlineText" onClick={onRetry}>
+              {t('components.native-chat.translation.retry', 'Retry')}
+            </Button>
+          ) : null}
+        </>
       )}
     </div>
   )
