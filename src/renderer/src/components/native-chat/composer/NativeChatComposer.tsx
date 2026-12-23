@@ -1,3 +1,4 @@
+import { ChatDraftTranslationContext } from '../translation/use-chat-draft-translation'
 import { NativeChatTextAttachmentScope } from '../media/text/NativeChatTextAttachments'
 import { forwardRef } from 'react'
 import { NativeChatComposerPane } from './NativeChatComposerPane'
@@ -10,7 +11,15 @@ export const NativeChatComposer = forwardRef<NativeChatComposerHandle, NativeCha
   function NativeChatComposer(props, ref): React.JSX.Element {
     return (
       <NativeChatTextAttachmentScope enabled draftScopeKey={props.draftScopeKey ?? props.paneKey}>
-        <NativeChatComposerPane {...props} ref={ref} />
+        <ChatDraftTranslationContext
+          value={
+            props.room || props.editSession || props.launchPrompt || props.inputOwnedByCard
+              ? undefined
+              : (props.translation ?? props.structuredTransport?.translation)
+          }
+        >
+          <NativeChatComposerPane {...props} ref={ref} />
+        </ChatDraftTranslationContext>
       </NativeChatTextAttachmentScope>
     )
   }

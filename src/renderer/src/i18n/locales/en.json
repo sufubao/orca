@@ -1219,6 +1219,21 @@
         "turnOn": "Turn on",
         "turnOff": "Turn off",
         "toggle": "Use Chat UI by default"
+      },
+      "translation": {
+        "title": "Translation",
+        "description": "Translate drafts to English and replies to Chinese on demand.",
+        "saved": "Translation settings saved.",
+        "saveFailed": "Check the provider settings and try again.",
+        "updateHost": "Update Orca on this host to configure translation.",
+        "baseUrl": "Provider base URL",
+        "providerDetails": "Use an OpenAI-compatible endpoint. Orca sends text here when you click Translate.",
+        "model": "Model",
+        "apiKey": "API key",
+        "remove": "Remove",
+        "save": "Save",
+        "keepKey": "Keep saved key",
+        "optional": "Optional"
       }
     },
     "terminal": {
@@ -25732,6 +25747,16 @@
       },
       "groupMember": {
         "sendInRoom": "Send messages in the group chat."
+      },
+      "translation": {
+        "draft": "Translate draft to English",
+        "reply": "Translate reply to Chinese",
+        "original": "Show original",
+        "pending": "Translating",
+        "progress": "Translating {{done}}/{{total}}",
+        "notConfigured": "Set up a translation provider on this host.",
+        "configure": "Open translation settings",
+        "failed": "Translation failed. Try again."
       }
     },
     "tab": {

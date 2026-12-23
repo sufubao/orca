@@ -1,3 +1,4 @@
+import { getChatTranslationSearchEntry } from '@/components/settings/chat/ChatTranslationSetting'
 import { getAppearancePaneSearchEntries } from '@/components/settings/appearance/appearance-search'
 import { getLeftSidebarAppearanceEntry } from '@/components/settings/appearance/appearance-sidebar-search'
 import { getWorktreeCardStyleEntry } from '@/components/settings/appearance/appearance-worktree-card-style-search'
@@ -69,6 +70,7 @@ export function buildInterfaceSettingsSections(
       searchEntries: [
         ...(showDesktopOnlySettings ? getChatLaunchSearchEntries(t) : []),
         getChatPermissionSearchEntry(typedChatPermissions),
+        getChatTranslationSearchEntry(t),
         ...getChatAppearanceSearchEntries(t),
         ...getChatTurnActivitySearchEntries(t),
         ...getChatBehaviorSearchEntries(t).filter(

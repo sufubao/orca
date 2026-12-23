@@ -1,3 +1,6 @@
+import { ChatTranslationError } from '../../translation/ChatTranslationError'
+import { ChatTranslationButton } from '../../translation/ChatTranslationButton'
+import { useChatTranslation } from '../../translation/use-chat-translation'
 import { useContext } from 'react'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { cn } from '@/lib/class-names'
@@ -8,7 +11,10 @@ import { nativeChatAgentRowWords } from './native-chat-message-row-words'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import type { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
 import type { MessageRowProps } from './NativeChatMessageRow'
-import { withLegacyNativeChatIdeasAsList } from '../../../../../../shared/native-chat/visuals/native-chat-visual-directive'
+import {
+  withLegacyNativeChatIdeasAsList,
+  withoutNativeChatVisualDirectiveLines
+} from '../../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatPacedMarkdown } from '../../markdown/NativeChatPacedMarkdown'
 import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import { NativeChatToolRun } from '../../tools/runs/NativeChatToolRun'
@@ -86,6 +92,16 @@ export function NativeChatAssistantMessageRow({
     (endsResponse ?? (words.length > 0 && !continuesTurn)) &&
     (words.length > 0 || hasImages) &&
     activeTurnIsWorking !== true
+  const translationSource = withoutNativeChatVisualDirectiveLines(shownWords)
+  const canTranslate =
+    showControls && message.role === 'assistant' && translationSource.trim() !== ''
+  const translation = useChatTranslation({
+    enabled: canTranslate,
+    source: translationSource,
+    target: runtimeContext?.target,
+    language: 'zh',
+    scope: message.id
+  })
 
   return (
     <div
@@ -110,13 +126,15 @@ export function NativeChatAssistantMessageRow({
           rowKey={message.id}
           data-native-chat-find-entry={isSystem ? undefined : message.id}
           savedRevision={message.journalRevision}
-          content={shownWords}
+          content={translation.text ?? shownWords}
           variant="document"
           className="text-sm"
           renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
           linkifyFilePaths
           {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
-          visualMessageId={message.role === 'assistant' ? message.id : undefined}
+          visualMessageId={
+            translation.text === null && message.role === 'assistant' ? message.id : undefined
+          }
           // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
           streaming={streaming}
         />
@@ -134,7 +152,12 @@ export function NativeChatAssistantMessageRow({
       ) : null}
       {showControls ? (
         <NativeChatAgentControls
-          markdown={words}
+          markdown={translation.text ?? words}
+          translationAction={
+            canTranslate && runtimeContext ? (
+              <ChatTranslationButton direction="reply" translation={translation} />
+            ) : undefined
+          }
           messageId={message.role === 'assistant' ? message.id : undefined}
           timestamp={message.timestamp}
           onScrollToTop={scrollToTop}
@@ -147,6 +170,7 @@ export function NativeChatAssistantMessageRow({
           )}
         />
       ) : null}
+      <ChatTranslationError error={translation.error} target={runtimeContext?.target} />
     </div>
   )
 }

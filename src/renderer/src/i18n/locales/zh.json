@@ -115,6 +115,21 @@
         "turnOn": "开启",
         "turnOff": "关闭",
         "toggle": "默认使用聊天界面"
+      },
+      "translation": {
+        "title": "翻译",
+        "description": "按需将草稿译成英文，将回复译成中文。",
+        "saved": "已保存翻译设置。",
+        "saveFailed": "请检查翻译服务设置后重试。",
+        "updateHost": "请更新此主机上的 Orca 以配置翻译。",
+        "baseUrl": "服务基础 URL",
+        "providerDetails": "使用兼容 OpenAI 的接口。点击翻译时，Orca 会将文本发送到这里。",
+        "model": "模型",
+        "apiKey": "API 密钥",
+        "remove": "移除",
+        "save": "保存",
+        "keepKey": "保留已保存的密钥",
+        "optional": "可选"
       }
     },
     "terminal": {
@@ -24419,6 +24434,16 @@
       },
       "groupMember": {
         "sendInRoom": "请在群聊中发送消息。"
+      },
+      "translation": {
+        "draft": "将草稿译成英文",
+        "reply": "将回复译成中文",
+        "original": "显示原文",
+        "pending": "正在翻译",
+        "progress": "正在翻译 {{done}}/{{total}}",
+        "notConfigured": "请在此主机上配置翻译服务。",
+        "configure": "打开翻译设置",
+        "failed": "翻译失败。请重试。"
       }
     },
     "tab": {

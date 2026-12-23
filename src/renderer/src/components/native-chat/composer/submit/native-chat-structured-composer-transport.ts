@@ -1,3 +1,4 @@
+import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { NativeChatMcpTrayState } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
 import type { CaptureStructuredAgentSessionPresentation } from '../../session/structured/writes/use-structured-agent-session-mutate'
 import type { AgentSessionThreadGoalOutcome } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
@@ -91,6 +92,7 @@ export type NativeChatStructuredComposerTransport = {
   attachmentStagingScope?: string
   /** Owning runtime for that report; null is the local runtime. */
   runtimeEnvironmentId: string | null
+  translation?: { target: RuntimeClientTarget; visible: boolean }
   /** The host has not confirmed this chat: session uploads wait for publication. */
   sessionPending?: boolean
   sessionPendingNotice?: string

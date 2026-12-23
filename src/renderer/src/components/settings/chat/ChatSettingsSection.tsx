@@ -1,3 +1,4 @@
+import { ChatTranslationSetting } from './ChatTranslationSetting'
 import { useTranslate } from '@/i18n/use-translate'
 import { AppearanceChatSection } from '../appearance/chat/AppearanceChatSection'
 import { ChatBehaviorSetting } from './ChatBehaviorSetting'
@@ -115,6 +116,10 @@ export function ChatSettingsSection({
               forceVisible={matchesSettingsSearch(query, [{ title }])}
             />
           ) : null}
+          <ChatTranslationSetting
+            hostScope={hostScope}
+            forceVisible={matchesSettingsSearch(query, [{ title }])}
+          />
           <ChatBehaviorSetting
             settings={settings}
             updateSettings={updateSettings}

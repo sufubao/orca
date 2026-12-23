@@ -364,6 +364,7 @@ export function NativeChatResolvedView({
               targetPtyId={targetPtyId}
               agent={agent}
               canSend={canSend}
+              translation={{ target: imageRuntimeContext?.target, visible: isVisible }}
               isWorking={isWorking}
               onStop={stopAgent}
               onOptimisticSend={onOptimisticSend}

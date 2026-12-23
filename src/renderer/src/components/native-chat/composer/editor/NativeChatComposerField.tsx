@@ -1,3 +1,4 @@
+import { useChatDraftTranslation } from '../../translation/use-chat-draft-translation'
 import { NativeChatPromptEditor } from './NativeChatPromptEditor'
 import { notifyNativeChatComposerState } from '../focus/native-chat-composer-mount'
 import type { NativeChatComposerInput } from './native-chat-composer-input'
@@ -93,6 +94,14 @@ export function NativeChatComposerField({
   sideChat
 }: NativeChatComposerFieldProps): React.JSX.Element {
   const t = useTranslate()
+  const { translationAction, translationError } = useChatDraftTranslation({
+    draft,
+    draftScopeKey,
+    disabled,
+    imeEnterGesture,
+    onDraftChange,
+    textareaRef
+  })
   // Save is disabled and so never focused: the box names why too, so Enter doing nothing is explained.
   const saveReasonId = useId()
   const saveReason = editSession && sendButtonDisabled ? editSession.saveBlockedReason : undefined
@@ -412,10 +421,12 @@ export function NativeChatComposerField({
                 focusComposer={focusComposer}
                 onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}
                 launchPrompt={launch}
+                translationAction={translationAction}
                 {...(agent ? { agent } : {})}
               />
             </div>
           </div>
+          {translationError}
           {workspaceFooter}
         </div>
       </div>

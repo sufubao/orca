@@ -255,6 +255,7 @@ export function useNativeChatStructuredComposerTransport(args: {
       captureAdmittedReveal,
       runtime: props.target.kind === 'local' ? 'local' : 'remote',
       sessionId: props.sessionId,
+      translation: { target: props.target, visible: props.isVisible },
       runtimeEnvironmentId:
         props.target.kind === 'local' ? null : (props.target.environmentId ?? null),
       ...(!transportEnabled
@@ -278,6 +279,7 @@ export function useNativeChatStructuredComposerTransport(args: {
     harnessSwitch,
     optionPickerRequest,
     props.agent,
+    props.isVisible,
     props.sessionId,
     props.target,
     sendBlockedReason,
