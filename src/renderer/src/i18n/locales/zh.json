@@ -22518,7 +22518,7 @@
         },
         "runBrowserOne": "使用了浏览器",
         "runPlanOne": "更新了计划",
-        "runPair": "{{value0}} 和 {{value1}}",
+        "runPair": "{{value0}}、{{value1}}",
         "runList": "{{value0}}、{{value1}}",
         "runListSeparator": "、",
         "runLiveBrowserOne": "正在使用浏览器",
@@ -22824,7 +22824,8 @@
         "showMoreFiles": "再显示 {{count}} 个文件",
         "deleted": "已删除",
         "showDiff": "显示差异：{{path}}",
-        "changedFiles_one": "{{count}} 个已更改的文件"
+        "changedFiles_one": "{{count}} 个已更改的文件",
+        "showFewerFiles": "收起"
       },
       "receipt": {
         "unavailable": "所选答案不可用",

@@ -82,9 +82,8 @@ function friendlyNamedToolPreview(name: string, input: unknown): string | null {
   }
   const key = name.trim().toLowerCase()
   if (key === 'swarm_wait' || key === 'swarm_read') {
-    const verb = key === 'swarm_wait' ? 'wait' : 'read'
     const since = input.since ?? input.after ?? input.cursor
-    return typeof since === 'number' && Number.isFinite(since) ? `${verb} (#${since})` : verb
+    return typeof since === 'number' && Number.isFinite(since) ? `#${since}` : ''
   }
   if (key === 'swarm') {
     const action = typeof input.action === 'string' ? input.action.trim() : ''
@@ -130,8 +129,8 @@ export function describeLatestToolCall(call: NativeChatToolCallBlock): {
     return { label: row?.text || preview || toolName, command: row?.command ?? null }
   }
   const friendly = friendlyNamedToolPreview(toolName, call.input)
-  if (friendly) {
-    return { label: `${toolName} ${friendly}`, command: null }
+  if (friendly !== null) {
+    return { label: friendly ? `${toolName} ${friendly}` : toolName, command: null }
   }
   return { label: preview ? `${toolName} ${preview}` : toolName, command: null }
 }

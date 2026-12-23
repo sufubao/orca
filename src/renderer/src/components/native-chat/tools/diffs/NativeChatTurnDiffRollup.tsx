@@ -166,6 +166,10 @@ export function NativeChatTurnDiffRollup({
               count: remaining
             })}
           </Button>
+        ) : showAll && diff.files.length > NATIVE_CHAT_TURN_DIFF_FILE_LIMIT ? (
+          <Button variant="ghost" size="xs" onClick={() => setShowAll(false)}>
+            {t('components.native-chat.turnDiff.showFewerFiles', 'Show fewer')}
+          </Button>
         ) : null}
       </div>
     </div>

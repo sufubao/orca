@@ -18,6 +18,7 @@ import { useNativeChatTurnStatus } from './conversation/turns/use-native-chat-tu
 import { useNativeChatTranscriptThinking } from './conversation/turns/use-native-chat-transcript-thinking'
 import { NativeChatAwaitingInputRow } from './prompts/NativeChatAwaitingInputRow'
 import { NativeChatTurnActivityLine } from './messages/reasoning/NativeChatTurnActivityLine'
+import { isRedundantNativeChatWorkingLine } from '../../../../shared/native-chat/transcript/row-content/native-chat-live-line'
 import {
   NativeChatSwitchingAccountsLine,
   useNativeChatHeldSettledTurns
@@ -375,9 +376,9 @@ export function NativeChatMessageList({
                     isFollowingEnd={transcriptScroll.isFollowingEnd}
                     newRowsMarker={newRows.marker}
                   />
-                  {liveLine ? (
+                  {liveLine && !isRedundantNativeChatWorkingLine(liveLine, slots.at(-1)) ? (
                     <NativeChatTurnActivityLine line={liveLine} context={rowContext} />
-                  ) : tailRow === 'awaiting-input' ? (
+                  ) : liveLine ? null : tailRow === 'awaiting-input' ? (
                     <NativeChatAwaitingInputRow subject={null} pending />
                   ) : subagentId === null ? (
                     <NativeChatSwitchingAccountsLine agent={session.agent} />

@@ -23594,7 +23594,8 @@
         "hide": "Hide",
         "hidden": "Orca won't show turn diffs anymore",
         "showDiff": "Show diff: {{path}}",
-        "deleted": "Deleted"
+        "deleted": "Deleted",
+        "showFewerFiles": "Show fewer"
       },
       "receipt": {
         "unavailable": "Selected answer unavailable",

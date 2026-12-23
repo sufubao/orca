@@ -5,7 +5,7 @@ import {
   selectNativeChatLiveReasoning,
   type NativeChatLiveReasoning
 } from './native-chat-reasoning-row'
-import type { NativeChatMessage } from '../../native-chat-types'
+import { isToolCallBlock, type NativeChatMessage } from '../../native-chat-types'
 
 export type NativeChatLiveLine = {
   /** The turn is reasoning now; the label reads "Thinking" unless activity text outranks it. */
@@ -21,6 +21,41 @@ export type NativeChatLiveLine = {
   delivering?: boolean
   /** The open block the line discloses; its row draws nothing meanwhile. */
   reasoning: NativeChatLiveReasoning | null
+}
+
+/** True when the line would only show a generic "Working…" fallback while a trailing tool run already spins. */
+export function isRedundantNativeChatWorkingLine(
+  line: NativeChatLiveLine,
+  lastSlot:
+    | {
+        kind: string
+        trailingRun?: boolean
+        activeTurnIsWorking?: boolean
+        folded?: boolean
+        drawsMessage?: boolean
+        message?: NativeChatMessage
+      }
+    | undefined
+): boolean {
+  if (
+    line.thinking ||
+    line.stopping ||
+    line.activityText !== null ||
+    line.retry != null ||
+    line.waitingFor !== null ||
+    line.reasoning !== null
+  ) {
+    return false
+  }
+  return (
+    lastSlot?.kind === 'message' &&
+    lastSlot.trailingRun === true &&
+    lastSlot.activeTurnIsWorking === true &&
+    lastSlot.folded !== true &&
+    lastSlot.drawsMessage === true &&
+    lastSlot.message !== undefined &&
+    lastSlot.message.blocks.some(isToolCallBlock)
+  )
 }
 
 export function nativeChatLiveLine(input: {
