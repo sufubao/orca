@@ -34,6 +34,7 @@ export function isRedundantNativeChatWorkingLine(
         folded?: boolean
         drawsMessage?: boolean
         message?: NativeChatMessage
+        workRun?: readonly NativeChatMessage[]
       }
     | undefined
 ): boolean {
@@ -47,14 +48,16 @@ export function isRedundantNativeChatWorkingLine(
   ) {
     return false
   }
+  const hasToolCalls =
+    lastSlot?.message?.blocks.some(isToolCallBlock) === true ||
+    lastSlot?.workRun?.some((member) => member.blocks.some(isToolCallBlock)) === true
   return (
     lastSlot?.kind === 'message' &&
     lastSlot.trailingRun === true &&
     lastSlot.activeTurnIsWorking === true &&
     lastSlot.folded !== true &&
     lastSlot.drawsMessage === true &&
-    lastSlot.message !== undefined &&
-    lastSlot.message.blocks.some(isToolCallBlock)
+    hasToolCalls
   )
 }
 

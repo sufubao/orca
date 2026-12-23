@@ -25796,6 +25796,13 @@
         "fiveHourUsed": "5h quota used: {{percent}}%",
         "speed": "Average output speed from the last completed turn: {{speed}} tok/s",
         "cache": "Prompt cache hit rate from the latest response: {{rate}}%"
+      },
+      "swarm": {
+        "button": "Swarm",
+        "title": "Swarm Board",
+        "memberCount": "{{count}} members",
+        "refresh": "Refresh board",
+        "emptyBoard": "No board messages yet."
       }
     },
     "tab": {

@@ -24483,6 +24483,13 @@
         "fiveHourUsed": "5 小时已用配额：{{percent}}%",
         "speed": "上一轮完成平均输出速度：{{speed}} tok/s",
         "cache": "最近响应提示缓存命中率：{{rate}}%"
+      },
+      "swarm": {
+        "button": "Swarm 看板",
+        "title": "Swarm 看板",
+        "memberCount": "{{count}} 个成员",
+        "refresh": "刷新看板",
+        "emptyBoard": "看板暂无消息。"
       }
     },
     "tab": {

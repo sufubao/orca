@@ -115,10 +115,27 @@ export function NativeChatToolRun({
         onOpenSubagent={onOpenSubagent}
       />
     ))
+  // Hide settled fast synchronous command rows already summarized inside this tool run.
+  const visibleBackgroundTasks = useMemo(
+    () =>
+      backgroundTasks.filter((task) => {
+        if (task.kind !== 'command' || task.state !== 'done' || blocks.length === 0) {
+          return true
+        }
+        const duration =
+          task.startedAt !== undefined && task.settledAt !== undefined
+            ? task.settledAt - task.startedAt
+            : 0
+        return duration >= 2_000
+      }),
+    [backgroundTasks, blocks.length]
+  )
   // Roster/task rows bypass tool-header hiding because they carry durable state beyond the originating turn.
   const standaloneRows = [
     ...subagentRows,
-    ...backgroundTasks.map((task) => <NativeChatBackgroundTaskRun key={task.taskId} block={task} />)
+    ...visibleBackgroundTasks.map((task) => (
+      <NativeChatBackgroundTaskRun key={task.taskId} block={task} />
+    ))
   ]
   const {
     asks,

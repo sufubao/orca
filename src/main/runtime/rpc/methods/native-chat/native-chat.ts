@@ -32,6 +32,7 @@ import {
 } from '../../../../../shared/rpc-contract/native-chat/native-chat-params'
 import { HOST_COPY } from '../../../../../shared/host-copy/host-copy'
 import { NATIVE_CHAT_TRANSLATION_METHODS } from './native-chat-translation-methods'
+import { NATIVE_CHAT_SWARM_METHODS } from './native-chat-swarm-methods'
 
 // Default to a small transcript tail for fast paired-client paint; clients page older history, while local IPC stays virtualized.
 const MOBILE_NATIVE_CHAT_DEFAULT_WINDOW = 40
@@ -82,6 +83,7 @@ function pageForClient(
 
 export const NATIVE_CHAT_METHODS = [
   ...NATIVE_CHAT_TRANSLATION_METHODS,
+  ...NATIVE_CHAT_SWARM_METHODS,
   defineMethod({
     name: 'nativeChat.readSession',
     permission: 'workspace',

@@ -790,6 +790,7 @@ import {
   McpServersList
 } from './mcp-servers-params'
 import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-chat-params'
+import { NativeChatSwarmReadParams } from './native-chat/native-chat-swarm-params'
 import {
   NativeChatTranslate,
   NativeChatTranslationModelsInput,
@@ -2275,6 +2276,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'mobileWeb.bundle.range': MobileWebBundleChunkParamsSchema,
   'nativeChat.readSession': NativeChatSession,
   'nativeChat.subscribe': NativeChatSession,
+  'nativeChat.swarm.read': NativeChatSwarmReadParams,
   'nativeChat.translate': NativeChatTranslate,
   'nativeChat.translationProvider.clear': null,
   'nativeChat.translationProvider.clearCache': null,

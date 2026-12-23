@@ -7,6 +7,7 @@ import { NativeChatStructuredSessionStatus } from '../tools/tasks/NativeChatStru
 import { useStructuredSessionTaskStop } from '../tools/tasks/use-structured-session-task-stop'
 import { useWorkerDockColdSeed } from '../tools/tasks/dock/worker-dock-feed'
 import { NativeChatStructuredDock } from './NativeChatStructuredDock'
+import { NativeChatSwarmBoard } from './NativeChatSwarmBoard'
 import { useNativeChatOpenSubagent } from './native-chat-open-subagent'
 import { NativeChatStructuredSubagentStop } from './NativeChatStructuredSubagentStop'
 import { NativeChatSubagentSheetPromptSlot } from './NativeChatSubagentSheetLayer'
@@ -45,15 +46,24 @@ export function useStructuredNativeChatSubagents({
     background.incomplete
   )
   const strip = (
-    <NativeChatStructuredSessionStatus
-      sessionId={sessionId}
-      target={target}
-      paneKey={paneKey}
-      isVisible={isVisible}
-      backgroundTasks={controller.backgroundTasks}
-      stop={stop}
-      currentAgentId={openId}
-    />
+    <div className="flex items-center gap-1.5">
+      <NativeChatStructuredSessionStatus
+        sessionId={sessionId}
+        target={target}
+        paneKey={paneKey}
+        isVisible={isVisible}
+        backgroundTasks={controller.backgroundTasks}
+        stop={stop}
+        currentAgentId={openId}
+      />
+      <NativeChatSwarmBoard
+        sessionId={sessionId}
+        target={target}
+        paneKey={paneKey}
+        isVisible={isVisible}
+        hasWork={hasWork}
+      />
+    </div>
   )
   const party = nativeChatWorkerApprovalParty({ sessionId })
   const chip = isVisible ? (
