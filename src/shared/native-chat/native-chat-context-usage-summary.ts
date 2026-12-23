@@ -8,6 +8,8 @@ export type NativeChatContextUsageSummary = {
   windowTokens: number | null
   percentage: number
   estimated: boolean
+  cacheHitRate?: number
+  outputTokensPerSecond?: number
   /** Largest first, as a share of the window; empty rows are dropped, and deferred rows sit outside the used total. */
   rows: readonly {
     id?: string
@@ -55,6 +57,10 @@ export function summarizeContextUsage(
     windowTokens: usage.windowTokens,
     percentage: usage.percentage,
     estimated: usage.estimated,
+    ...(usage.cacheHitRate !== undefined ? { cacheHitRate: usage.cacheHitRate } : {}),
+    ...(usage.outputTokensPerSecond !== undefined
+      ? { outputTokensPerSecond: usage.outputTokensPerSecond }
+      : {}),
     rows: usage.categories
       .filter((row) => row.tokens > 0)
       .map((row) => ({

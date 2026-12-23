@@ -23,6 +23,10 @@ export type StructuredAgentContextUsage = {
   percentage: number
   /** True when the count comes from the last response rather than a report. */
   estimated: boolean
+  /** Prompt cache hit rate (0-100, 1 decimal) from the latest token estimate. */
+  cacheHitRate?: number
+  /** Average output tokens per second from the latest completed turn with timing. */
+  outputTokensPerSecond?: number
   /** The provider's breakdown; empty for an estimate. */
   categories: readonly AgentSessionContextUsageCategory[]
 }
@@ -60,6 +64,38 @@ export function latestStructuredAgentContextFacts(
   return { ...(used ? { used: used.fact } : {}), ...(window ? { window: window.fact } : {}) }
 }
 
+function latestOutputTokensPerSecond(
+  items: readonly ContextFactSource[],
+  minimumSequence: number
+): number | undefined {
+  let bestSequence = -1
+  let best: number | undefined
+  for (const item of items) {
+    if (item.sequence <= minimumSequence || item.sequence < bestSequence) {
+      continue
+    }
+    const turn = readAgentJournalTurn(item.body)
+    const fact = turn?.contextUsage?.used
+    if (!turn || fact?.kind !== 'estimate' || fact.usage.outputTokens <= 0) {
+      continue
+    }
+    const durationMs =
+      typeof turn.durationMs === 'number' && turn.durationMs > 0
+        ? turn.durationMs
+        : typeof turn.startedAt === 'number' &&
+            typeof turn.completedAt === 'number' &&
+            turn.completedAt > turn.startedAt
+          ? turn.completedAt - turn.startedAt
+          : 0
+    if (durationMs < 250) {
+      continue
+    }
+    bestSequence = item.sequence
+    best = Math.round((fact.usage.outputTokens / (durationMs / 1000)) * 10) / 10
+  }
+  return best
+}
+
 /** Loaded rows reach the live head and outrank wholeJournal; use the host answer only for missing parts from older rows. */
 export function selectStructuredAgentContextUsage(
   items: readonly AgentJournalRenderItem[],
@@ -68,13 +104,16 @@ export function selectStructuredAgentContextUsage(
   live?: AgentSessionContextUsage | null
 ): StructuredAgentContextUsage | null {
   const clearedSequence = latestAgentSessionContextClearSequence(items)
-  const loaded = latestStructuredAgentContextFacts(
-    items,
-    Math.max(minimumSequence, clearedSequence)
-  )
+  const floor = Math.max(minimumSequence, clearedSequence)
+  const loaded = latestStructuredAgentContextFacts(items, floor)
   const fallback = clearedSequence > minimumSequence ? undefined : wholeJournal
   const persisted = { ...fallback, ...loaded }
-  return summarizeStructuredAgentContextFacts(mergeLiveContextUsage(persisted, live))
+  const summary = summarizeStructuredAgentContextFacts(mergeLiveContextUsage(persisted, live))
+  if (!summary) {
+    return null
+  }
+  const outputTokensPerSecond = latestOutputTokensPerSecond(items, floor)
+  return outputTokensPerSecond !== undefined ? { ...summary, outputTokensPerSecond } : summary
 }
 
 /** Fill missing loaded-window facts from the host's whole-journal answer; a floor from another epoch is ignored. */
@@ -146,11 +185,18 @@ function summarizeStructuredAgentContextFacts({
     return null
   }
   const usedTokens = contextTokensFromUsage(fact.usage)
+  const hasCacheActivity =
+    fact.usage.cacheReadInputTokens > 0 || fact.usage.cacheCreationInputTokens > 0
+  const cacheHitRate =
+    usedTokens > 0 && hasCacheActivity
+      ? Math.round((fact.usage.cacheReadInputTokens / usedTokens) * 1000) / 10
+      : undefined
   return {
     usedTokens,
     windowTokens: window.tokens,
     percentage: Math.round((usedTokens / window.tokens) * 100),
     estimated: true,
+    ...(cacheHitRate !== undefined ? { cacheHitRate } : {}),
     categories: []
   }
 }

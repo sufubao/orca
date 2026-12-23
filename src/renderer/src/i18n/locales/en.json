@@ -25784,6 +25784,12 @@
         "retranslate": "Re-translate",
         "retry": "Retry",
         "labelZh": "Translation"
+      },
+      "telemetry": {
+        "fiveHourRemaining": "5h quota remaining: {{percent}}%",
+        "fiveHourUsed": "5h quota used: {{percent}}%",
+        "speed": "Average output speed from the last completed turn: {{speed}} tok/s",
+        "cache": "Prompt cache hit rate from the latest response: {{rate}}%"
       }
     },
     "tab": {

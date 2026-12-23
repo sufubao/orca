@@ -24471,6 +24471,12 @@
         "retranslate": "重新翻译",
         "retry": "重试",
         "labelZh": "译文"
+      },
+      "telemetry": {
+        "fiveHourRemaining": "5 小时剩余配额：{{percent}}%",
+        "fiveHourUsed": "5 小时已用配额：{{percent}}%",
+        "speed": "上一轮完成平均输出速度：{{speed}} tok/s",
+        "cache": "最近响应提示缓存命中率：{{rate}}%"
       }
     },
     "tab": {

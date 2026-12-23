@@ -27,6 +27,10 @@ import { NativeChatComposerPrimaryButton } from './NativeChatComposerPrimaryButt
 import { NativeChatAttachButton } from './NativeChatAttachButton'
 import { NativeChatDictationButton } from './NativeChatDictationButton'
 import { NativeChatContextUsageRing } from '../../usage/NativeChatContextUsageRing'
+import {
+  NativeChatComposerTelemetry,
+  useNativeChatComposerTelemetryParts
+} from '../../usage/NativeChatComposerTelemetry'
 import type { NativeChatContextUsageSummary } from '../../../../../../shared/native-chat/native-chat-context-usage-summary'
 import type { NativeChatOptionPickerRequest } from '../../session/options/controls/native-chat-option-picker-request'
 import type { NativeChatSteerChordPreview } from '../../../../../../shared/native-chat/input/composer/use-native-chat-steer-chord-preview'
@@ -119,6 +123,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   const t = useTranslate()
   useUiLanguageRevision()
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
+  const telemetryParts = useNativeChatComposerTelemetryParts({ agent, contextUsage })
   const saveReason =
     editSession && sendDisabled && saveReasonId ? editSession.saveBlockedReason : undefined
   const room = useContext(NativeChatRoomContext)
@@ -305,17 +310,21 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         />
       )
     },
-    ...(contextUsage || room?.holdsContextUsage
+    ...(telemetryParts.length > 0 || contextUsage || room?.holdsContextUsage
       ? [
           {
             id: 'context',
             // A room's ring holds its place: folding it away would move it, or leave an empty menu.
             priority: room?.holdsContextUsage ? undefined : 0,
-            content: contextUsage ? (
-              <NativeChatContextUsageRing usage={contextUsage} />
-            ) : (
-              <span aria-hidden className="size-7 pointer-coarse:size-11" />
-            )
+            content:
+              telemetryParts.length > 0 || contextUsage ? (
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <NativeChatComposerTelemetry parts={telemetryParts} />
+                  {contextUsage ? <NativeChatContextUsageRing usage={contextUsage} /> : null}
+                </div>
+              ) : (
+                <span aria-hidden className="size-7 pointer-coarse:size-11" />
+              )
           }
         ]
       : []),
