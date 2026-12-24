@@ -1,4 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { BadgeCheck } from 'lucide-react'
+import ownerAvatar from '@/assets/owner-avatar.jpg'
 import { elementScroll } from '@tanstack/react-virtual'
 import { useWindowedVirtualizer } from '@/lib/list-interaction/use-windowed-command-virtualizer'
 import type { ProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
@@ -258,13 +260,28 @@ export function BotGroupMessageList({
                 }
               >
                 {message.detached ? null : ownerRows.has(message.id) ? (
-                  <MessageRow
-                    message={ownerRows.get(message.id)!}
-                    expandSignal={false}
-                    structuredAttachments
-                    runtimeContext={roomContext?.runtimeContext ?? null}
-                    onScrollMessageToTop={scrollMessageToTop}
-                  />
+                  <div className="flex items-start justify-end gap-2 px-2">
+                    <div className="flex min-w-0 flex-1 flex-col items-end gap-0.5">
+                      <span className="inline-flex items-center gap-1 pr-0.5 text-2xs font-medium text-muted-foreground">
+                        <span>Captain PAA</span>
+                        <BadgeCheck className="size-3.5 text-[#1d9bf0]" aria-hidden />
+                      </span>
+                      <div className="w-full min-w-0">
+                        <MessageRow
+                          message={ownerRows.get(message.id)!}
+                          expandSignal={false}
+                          structuredAttachments
+                          runtimeContext={roomContext?.runtimeContext ?? null}
+                          onScrollMessageToTop={scrollMessageToTop}
+                        />
+                      </div>
+                    </div>
+                    <img
+                      src={ownerAvatar}
+                      alt="Captain PAA"
+                      className="mt-0.5 size-7 shrink-0 rounded-md border border-border/60 bg-background object-cover"
+                    />
+                  </div>
                 ) : message.turns.length === 1 ? null : (
                   <BotGroupPeerRequestLine message={message} />
                 )}
