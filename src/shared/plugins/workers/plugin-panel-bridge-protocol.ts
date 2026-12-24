@@ -17,9 +17,9 @@ export const PLUGIN_PANEL_REQUEST_DEFAULT_TIMEOUT_MS = 30_000
 export const PLUGIN_PANEL_REQUEST_MAX_TIMEOUT_MS = 120_000
 /** What a worker may answer one request with, or post at once; panel inputs ride the 64 KiB lane. */
 export const PLUGIN_PANEL_RESULT_MAX_BYTES = 1024 * 1024
-export const PLUGIN_PANEL_POST_MAX_BYTES = 256 * 1024
+export const PLUGIN_PANEL_POST_MAX_BYTES = 512 * 1024
 /** Posts per plugin, across its panels. */
-export const PLUGIN_PANEL_POST_RATE_LIMIT = { maxMessages: 200, perMs: 10_000 }
+export const PLUGIN_PANEL_POST_RATE_LIMIT = { maxMessages: 600, perMs: 10_000 }
 
 /** Who asked: one open panel or editor of the plugin. `id` stays the same while it stays open. */
 export const pluginPanelCallerSchema = lazyZodSchema(() =>
