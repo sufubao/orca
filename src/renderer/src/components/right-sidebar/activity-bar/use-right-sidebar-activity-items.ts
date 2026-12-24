@@ -1,4 +1,4 @@
-import { COMPUTER_OWNER, COMPUTER_TAB } from '../plugin-panels/bot-computer'
+import { COMPUTER_TAB, isComputerOwnerBot } from '../plugin-panels/bot-computer'
 import { useOriginalFolderProject } from '../folder-workspaces/use-original-folder-project'
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
@@ -143,7 +143,7 @@ export function useRightSidebarActivityItems({
         ? pluginPanels.filter(
             (panel) =>
               panel.tabKey !== COMPUTER_TAB ||
-              (bot?.id === COMPUTER_OWNER && !isGroupHome && !creatingWorktree)
+              (isComputerOwnerBot(bot?.id) && !isGroupHome && !creatingWorktree)
           )
         : [],
     [pluginPanels, pluginSystemEnabled, bot?.id, isGroupHome, creatingWorktree]

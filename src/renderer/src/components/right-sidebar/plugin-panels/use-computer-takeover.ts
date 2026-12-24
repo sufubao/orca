@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, type RefObject } from 'react'
 import { callPanelActionViaPreload } from '../../plugins/frames/plugin-frame-host'
-import { COMPUTER_OWNER, COMPUTER_TAB } from './bot-computer'
+import { COMPUTER_TAB, isComputerOwnerBot } from './bot-computer'
 
 // Promote the mounted slot in place. Moving the guest into a portal would destroy its session.
 function expand(slot: HTMLElement): () => void {
@@ -41,7 +41,8 @@ function computerSession(frame: RefObject<HTMLElement | null>) {
     if (
       request.action !== 'plugin.request' ||
       params?.name !== 'desk.call' ||
-      input?.id !== COMPUTER_OWNER
+      !input ||
+      !isComputerOwnerBot(input.id)
     ) {
       return callPanelActionViaPreload(request)
     }
