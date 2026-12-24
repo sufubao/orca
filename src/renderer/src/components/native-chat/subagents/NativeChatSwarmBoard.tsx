@@ -1,131 +1,41 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Loader2, Network, RefreshCw, X } from 'lucide-react'
+import {
+  ArrowDownUp,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  Network,
+  RefreshCw,
+  Search,
+  X
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type {
-  NativeChatSwarmMember,
-  NativeChatSwarmPost
-} from '../../../../../shared/native-chat/swarm/native-chat-swarm'
+import type { NativeChatSwarmPost } from '../../../../../shared/native-chat/swarm/native-chat-swarm'
 import { NativeChatSubagentSheetHost } from './NativeChatSubagentSheetLayer'
-import { NativeChatSubagentStatusIcon } from './NativeChatSubagentStatusIcon'
 import { openNativeChatSubagent } from './native-chat-open-subagent'
 import { useNativeChatSwarm } from './use-native-chat-swarm'
+import {
+  sortSwarmMembers,
+  SwarmMemberCard,
+  SwarmMemberChip,
+  SwarmPostRow
+} from './NativeChatSwarmBoardParts'
 
 const NO_POSTS: readonly NativeChatSwarmPost[] = []
 
-const SHEET_STYLE: React.CSSProperties = {
-  height: 'max(78%, min(100%, calc((400px - 100%) * 1000)))',
-  minHeight: 'min(320px, 100%)'
-}
-
-function formatPostTime(time: string | null): string {
-  if (!time) {
-    return ''
+function sheetStyle(expanded: boolean): React.CSSProperties {
+  const height = expanded ? '94%' : '82%'
+  return {
+    height: `max(${height}, min(100%, calc((420px - 100%) * 1000)))`,
+    minHeight: 'min(360px, 100%)'
   }
-  const date = new Date(time)
-  if (Number.isNaN(date.getTime())) {
-    return ''
-  }
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-}
-
-function renderMentionText(text: string): React.ReactNode[] {
-  const parts = text.split(/(@[a-z0-9_-]+)/gi)
-  return parts.map((part, index) =>
-    /^@[a-z0-9_-]+$/i.test(part) ? (
-      <span
-        key={index}
-        className="rounded bg-primary/12 px-1 py-0.5 font-mono text-2xs font-medium text-primary"
-      >
-        {part}
-      </span>
-    ) : (
-      <span key={index}>{part}</span>
-    )
-  )
-}
-
-function MemberCard({
-  member,
-  onOpenWorker
-}: {
-  member: NativeChatSwarmMember
-  onOpenWorker: (conversationId: string) => void
-}): React.JSX.Element {
-  const isCoordinator = member.role === 'coordinator' || member.name === 'coordinator'
-  const canOpen = !isCoordinator && member.conversationId !== null
-  const seqLabel =
-    member.waitSince !== null
-      ? `wait #${member.waitSince}`
-      : member.lastReadSeq !== null
-        ? `read #${member.lastReadSeq}`
-        : null
-  return (
-    <button
-      type="button"
-      disabled={!canOpen}
-      onClick={() => canOpen && onOpenWorker(member.conversationId!)}
-      className={cn(
-        'flex min-w-0 items-center gap-1.5 rounded-lg border border-border/70 bg-background/60 px-2 py-1 text-left text-xs transition-colors',
-        canOpen
-          ? 'cursor-pointer hover:border-ring/50 hover:bg-accent/60'
-          : 'cursor-default opacity-90'
-      )}
-    >
-      <NativeChatSubagentStatusIcon state={member.state} />
-      <span className="min-w-0 truncate font-medium text-chat-foreground-strong">
-        {member.name}
-      </span>
-      {member.model ? (
-        <span className="hidden shrink-0 rounded bg-muted/70 px-1 font-mono text-3xs text-muted-foreground sm:inline">
-          {member.model.replace(/^Gemini\s+/i, '').slice(0, 18)}
-        </span>
-      ) : null}
-      {seqLabel ? (
-        <span className="ml-auto shrink-0 font-mono text-3xs tabular-nums text-chat-foreground-faint">
-          {seqLabel}
-        </span>
-      ) : null}
-    </button>
-  )
-}
-
-function PostRow({ post }: { post: NativeChatSwarmPost }): React.JSX.Element {
-  const isCoordinator = post.agent === 'coordinator'
-  const clock = formatPostTime(post.time)
-  return (
-    <div className="rounded-lg border border-border/60 bg-background/40 px-3 py-2 text-sm">
-      <div className="mb-1 flex flex-wrap items-center gap-1.5 text-2xs">
-        <span className="rounded bg-muted px-1.5 py-0.5 font-mono font-medium tabular-nums text-muted-foreground">
-          #{post.seq}
-        </span>
-        <span
-          className={cn(
-            'font-semibold',
-            isCoordinator ? 'text-primary' : 'text-chat-foreground-strong'
-          )}
-        >
-          {post.agent}
-        </span>
-        {post.kind ? (
-          <span className="rounded-full border border-border/70 px-1.5 text-3xs text-chat-foreground-faint">
-            {post.kind}
-          </span>
-        ) : null}
-        {clock ? (
-          <span className="ml-auto font-mono text-3xs tabular-nums text-chat-foreground-faint">
-            {clock}
-          </span>
-        ) : null}
-      </div>
-      <div className="whitespace-pre-wrap break-words text-xs leading-relaxed text-chat-foreground">
-        {renderMentionText(post.text)}
-      </div>
-    </div>
-  )
 }
 
 export function NativeChatSwarmBoard({
@@ -144,7 +54,12 @@ export function NativeChatSwarmBoard({
   const t = useTranslate()
   const host = useContext(NativeChatSubagentSheetHost)
   const [open, setOpen] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const [membersExpanded, setMembersExpanded] = useState(false)
+  const [newestFirst, setNewestFirst] = useState(true)
   const [authorFilter, setAuthorFilter] = useState<string>('all')
+  const [query, setQuery] = useState('')
+  const feedTopRef = useRef<HTMLDivElement>(null)
   const feedEndRef = useRef<HTMLDivElement>(null)
   const { snapshot, refreshing, refresh } = useNativeChatSwarm({
     target,
@@ -152,11 +67,31 @@ export function NativeChatSwarmBoard({
     enabled: isVisible && hasWork,
     open
   })
+
   const posts = snapshot?.exists ? snapshot.posts : NO_POSTS
-  const filteredPosts = useMemo(
-    () => (authorFilter === 'all' ? posts : posts.filter((post) => post.agent === authorFilter)),
-    [authorFilter, posts]
+  const sortedMembers = useMemo(
+    () => (snapshot?.exists ? sortSwarmMembers(snapshot.members) : []),
+    [snapshot]
   )
+  const filteredPosts = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase()
+    const matched = posts.filter((post) => {
+      if (authorFilter !== 'all' && post.agent !== authorFilter) {
+        return false
+      }
+      if (!q) {
+        return true
+      }
+      return (
+        post.text.toLocaleLowerCase().includes(q) ||
+        post.agent.toLocaleLowerCase().includes(q) ||
+        (post.kind ?? '').toLocaleLowerCase().includes(q) ||
+        `#${post.seq}`.includes(q)
+      )
+    })
+    return newestFirst ? matched.toReversed() : matched
+  }, [authorFilter, newestFirst, posts, query])
+
   useEffect(() => {
     if (!open) {
       return
@@ -170,34 +105,42 @@ export function NativeChatSwarmBoard({
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [open])
+
   useEffect(() => {
-    if (open) {
+    if (!open) {
+      return
+    }
+    if (newestFirst) {
+      feedTopRef.current?.scrollIntoView({ block: 'start' })
+    } else {
       feedEndRef.current?.scrollIntoView({ block: 'end' })
     }
-  }, [open, filteredPosts.length])
+  }, [open, newestFirst, authorFilter, filteredPosts.length])
 
   if (!snapshot?.exists) {
     return null
   }
   const workingCount = snapshot.members.filter((m) => m.state === 'working').length
   const authorNames = [...new Set(posts.map((post) => post.agent))]
+  const showMembersGrid = membersExpanded || snapshot.members.length <= 4
+
   const drawer =
     open && host?.element
       ? createPortal(
           <>
             <div
               aria-hidden
-              className="absolute inset-0 z-40 bg-black/35 animate-in fade-in-0 duration-150 motion-reduce:animate-none"
+              className="absolute inset-0 z-40 bg-black/40 animate-in fade-in-0 duration-150 motion-reduce:animate-none"
               onClick={() => setOpen(false)}
             />
             <div
               role="dialog"
               aria-modal="true"
               aria-label={snapshot.title ?? t('components.native-chat.swarm.title', 'Swarm Board')}
-              style={SHEET_STYLE}
-              className="absolute inset-x-0 bottom-0 z-40 flex max-h-full flex-col overflow-hidden rounded-t-[14px] border-t border-chat-composer-border bg-chat-sheet shadow-[0_-10px_30px_rgba(0,0,0,0.25)] animate-in slide-in-from-bottom duration-200 motion-reduce:animate-none"
+              style={sheetStyle(expanded)}
+              className="absolute inset-x-0 bottom-0 z-40 flex max-h-full flex-col overflow-hidden rounded-t-[14px] border-t border-chat-composer-border bg-chat-sheet shadow-[0_-12px_36px_rgba(0,0,0,0.3)] animate-in slide-in-from-bottom duration-200 motion-reduce:animate-none"
             >
-              <div className="flex items-center gap-2 border-b border-border/60 px-4 py-2.5">
+              <div className="flex shrink-0 items-center gap-2 border-b border-border/60 px-4 py-2">
                 <Network aria-hidden className="size-4 shrink-0 text-primary" />
                 <span className="min-w-0 truncate text-sm font-semibold text-chat-foreground-strong">
                   {snapshot.title ?? t('components.native-chat.swarm.title', 'Swarm Board')}
@@ -207,12 +150,48 @@ export function NativeChatSwarmBoard({
                     count: snapshot.members.length
                   })}
                 </span>
+                {workingCount > 0 ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-status-success/15 px-2 py-0.5 text-2xs font-medium tabular-nums text-status-success">
+                    <span className="size-1.5 rounded-full bg-status-success animate-pulse" />
+                    {workingCount} 工作中
+                  </span>
+                ) : null}
                 {snapshot.latestSeq > 0 ? (
                   <span className="shrink-0 font-mono text-2xs tabular-nums text-chat-foreground-faint">
                     #{snapshot.latestSeq}
                   </span>
                 ) : null}
-                <div className="ml-auto flex items-center gap-1">
+                <div className="ml-auto flex items-center gap-0.5">
+                  {snapshot.members.length > 4 ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-6 gap-1 px-2 text-2xs text-muted-foreground"
+                      onClick={() => setMembersExpanded((prev) => !prev)}
+                    >
+                      {membersExpanded ? (
+                        <ChevronUp className="size-3" aria-hidden />
+                      ) : (
+                        <ChevronDown className="size-3" aria-hidden />
+                      )}
+                      {membersExpanded ? '收起成员' : '展开成员'}
+                    </Button>
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    title={expanded ? '恢复高度' : '放大看板'}
+                    aria-label={expanded ? '恢复高度' : '放大看板'}
+                    onClick={() => setExpanded((prev) => !prev)}
+                  >
+                    {expanded ? (
+                      <Minimize2 className="size-3.5" aria-hidden />
+                    ) : (
+                      <Maximize2 className="size-3.5" aria-hidden />
+                    )}
+                  </Button>
                   <Button
                     type="button"
                     variant="ghost"
@@ -237,28 +216,87 @@ export function NativeChatSwarmBoard({
                   </Button>
                 </div>
               </div>
-              <div className="border-b border-border/50 px-4 py-2">
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {snapshot.members.map((member) => (
-                    <MemberCard
-                      key={member.name}
-                      member={member}
-                      onOpenWorker={(id) => {
-                        setOpen(false)
-                        openNativeChatSubagent(paneKey, id)
-                      }}
+
+              <div className="shrink-0 space-y-2 border-b border-border/50 px-4 py-2">
+                {showMembersGrid ? (
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {sortedMembers.map((member) => (
+                      <SwarmMemberCard
+                        key={member.name}
+                        member={member}
+                        onOpenWorker={(id) => {
+                          setOpen(false)
+                          openNativeChatSubagent(paneKey, id)
+                        }}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="scrollbar-sleek flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    {sortedMembers.map((member) => (
+                      <SwarmMemberChip
+                        key={member.name}
+                        member={member}
+                        active={authorFilter === member.name}
+                        onClick={() =>
+                          setAuthorFilter((curr) => (curr === member.name ? 'all' : member.name))
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative min-w-44 flex-1">
+                    <Search
+                      className="pointer-events-none absolute left-2 top-1/2 size-3 -translate-y-1/2 text-muted-foreground"
+                      aria-hidden
                     />
-                  ))}
+                    <Input
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="搜索消息、@成员、#序号…"
+                      className="h-7 pl-7 text-xs"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 gap-1 px-2 text-2xs"
+                    onClick={() => setNewestFirst((prev) => !prev)}
+                  >
+                    <ArrowDownUp className="size-3" aria-hidden />
+                    {newestFirst ? '最新在前' : '最早在前'}
+                  </Button>
+                  {authorFilter !== 'all' || query ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 text-2xs text-muted-foreground"
+                      onClick={() => {
+                        setAuthorFilter('all')
+                        setQuery('')
+                      }}
+                    >
+                      清除筛选
+                    </Button>
+                  ) : null}
+                  <span className="text-2xs tabular-nums text-chat-foreground-faint">
+                    {filteredPosts.length} / {posts.length}
+                  </span>
                 </div>
-                {authorNames.length > 1 ? (
-                  <div className="mt-2 flex flex-wrap gap-1">
+
+                {authorNames.length > 1 && showMembersGrid ? (
+                  <div className="scrollbar-sleek flex items-center gap-1 overflow-x-auto pb-0.5">
                     {['all', ...authorNames].map((author) => (
                       <button
                         key={author}
                         type="button"
                         onClick={() => setAuthorFilter(author)}
                         className={cn(
-                          'rounded-full px-2 py-0.5 text-2xs transition-colors',
+                          'shrink-0 rounded-full px-2 py-0.5 text-2xs transition-colors',
                           authorFilter === author
                             ? 'bg-primary text-primary-foreground'
                             : 'bg-muted/70 text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -270,13 +308,15 @@ export function NativeChatSwarmBoard({
                   </div>
                 ) : null}
               </div>
-              <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3 scrollbar-sleek">
+
+              <div className="scrollbar-sleek min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-3">
+                <div ref={feedTopRef} />
                 {filteredPosts.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-chat-foreground-faint">
+                  <p className="py-12 text-center text-xs text-chat-foreground-faint">
                     {t('components.native-chat.swarm.emptyBoard', 'No board messages yet.')}
                   </p>
                 ) : (
-                  filteredPosts.map((post) => <PostRow key={post.seq} post={post} />)
+                  filteredPosts.map((post) => <SwarmPostRow key={post.seq} post={post} />)
                 )}
                 <div ref={feedEndRef} />
               </div>
