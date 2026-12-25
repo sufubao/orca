@@ -16,7 +16,7 @@ import {
   withoutSerializedInput
 } from './native-chat-subagent-tool-rows'
 import { isCodexCollabToolRowName } from '../../agent-hook-listener/providers/codex/codex-collab-agent-tools'
-import { ANTIGRAVITY_AGENT_TARGETS } from './native-chat-agy-tool-labels'
+import { ANTIGRAVITY_AGENT_TASK_ROWS } from './native-chat-agy-tool-labels'
 import type { NativeChatToolCallBlock, NativeChatToolResultBlock } from '../native-chat-types'
 
 /** Shared desktop/mobile tool verbs; desktop translates the English record. */
@@ -193,10 +193,7 @@ const ANTIGRAVITY_TASK_ROWS = new Map<string, NativeChatTaskRow>([
     }
   ],
   ...ANTIGRAVITY_SUBAGENT_ROWS,
-  ...[...ANTIGRAVITY_AGENT_TARGETS.entries()].map(([name, target]): [string, NativeChatTaskRow] => [
-    name,
-    { running: 'subagent', completed: 'subagent', target }
-  ])
+  ...ANTIGRAVITY_AGENT_TASK_ROWS
 ])
 
 // Claude's WebFetch and Antigravity's read_url_content fetch one URL rather than search.
@@ -210,14 +207,10 @@ export function nativeChatToolLineLabel(
   const category = nativeChatToolCategory(call.name, call.mcpIdentity)
   const command = category === 'unknown'
   const taskRow =
-    category === 'mcpToolCall'
-      ? undefined
-      : ANTIGRAVITY_TASK_ROWS.get(call.name.trim().toLowerCase())
+    category === 'mcpToolCall' ? undefined : ANTIGRAVITY_TASK_ROWS.get(call.name.trim().toLowerCase())
   const running = call.state === 'running'
   const completed =
-    call.state !== 'failed' &&
-    !result?.isError &&
-    (call.state === 'completed' || result !== undefined)
+    call.state !== 'failed' && !result?.isError && (call.state === 'completed' || result !== undefined)
   const failed = call.state === 'failed' || result?.isError === true
 
   if (taskRow) {

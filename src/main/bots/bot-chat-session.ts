@@ -10,18 +10,11 @@ import {
 } from '../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { Bot } from '../../shared/bot-types'
 import { botHomeRootOf, type BotHomeHost } from './bot-home-chat-name'
-<<<<<<< HEAD
-import { botHomeOfChat } from './bot-conversation-acts-for'
-import { botHome, botHomeActsFor, botHomeKey, type BotHomeOf } from '../../shared/bots/bot-home-of'
+import { botHome, botHomeKey, type BotHomeOf } from '../../shared/bots/bot-home-of'
 import { botHomeLifecycle, type BotHomeHandover } from './bot-home-lifecycle'
 import type { ChatStatusLineHost } from './bot-chat-status-line'
-import { botStructuredHost, requireStructuredHost } from './bot-structured-host'
-=======
-import { botHome, botHomeKey, type BotHomeOf } from '../../shared/bots/bot-home-of'
-import { botHomeLifecycle } from './bot-home-lifecycle'
 export { BOT_CREATED_KICKOFF } from '../../shared/bot-created-kickoff'
 import { botStructuredHost } from './bot-structured-host'
->>>>>>> bb446cba3e (fork(chat): add T3 Obsidian layout, bot comm view, and owner reports)
 export { requireStructuredHost } from './bot-structured-host'
 import {
   botMessageBody,

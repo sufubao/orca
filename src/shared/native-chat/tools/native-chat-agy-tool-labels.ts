@@ -101,3 +101,15 @@ export const ANTIGRAVITY_AGENT_TARGETS: ReadonlyMap<
     }
   ]
 ])
+
+export const ANTIGRAVITY_AGENT_TASK_ROWS: readonly [
+  string,
+  {
+    running: 'subagent'
+    completed: 'subagent'
+    target: (input: Record<string, unknown>) => string | null
+  }
+][] = [...ANTIGRAVITY_AGENT_TARGETS.entries()].map(([name, target]) => [
+  name,
+  { running: 'subagent', completed: 'subagent', target }
+])
