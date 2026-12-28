@@ -49,13 +49,15 @@ export function filterBotCommSlots(
     const { message } = slot
     if (message.role === 'user') {
       const channel = classifyBotMessageChannel(message)
-      if (!turnOrigin.has(slot.turnKey) || channel !== 'human') {
+      // Any turn containing a human prompt must keep its assistant reply even if peer/worker mail arrives in the same turn.
+      if (!turnOrigin.has(slot.turnKey) || channel === 'human') {
         turnOrigin.set(slot.turnKey, channel)
       }
     }
   }
 
   const kept: NativeChatTranscriptSlot[] = []
+  const keptStatusTurns = new Set<string>()
   let hiddenTraceCount = 0
 
   for (const slot of slots) {
@@ -66,19 +68,34 @@ export function filterBotCommSlots(
     const { message, receipt, turnKey } = slot
     if (receipt !== undefined) {
       kept.push(slot)
+      if (turnKey && slot.status !== undefined) {
+        keptStatusTurns.add(turnKey)
+      }
       continue
     }
     const channel = classifyBotMessageChannel(message)
+    const origin = turnKey ? turnOrigin.get(turnKey) : undefined
+    const isHumanTurn = origin === undefined || origin === 'human'
+
     if (channel !== 'human') {
       hiddenTraceCount += 1
+      // Preserve the turn's live/settled duration status bar even when its host tool/reasoning row is hidden.
+      if (isHumanTurn && slot.status !== undefined && (!turnKey || !keptStatusTurns.has(turnKey))) {
+        kept.push({ ...slot, drawsMessage: false, folded: true })
+        if (turnKey) {
+          keptStatusTurns.add(turnKey)
+        }
+      }
       continue
     }
-    const origin = turnKey ? turnOrigin.get(turnKey) : undefined
-    if (origin && origin !== 'human' && message.role === 'assistant') {
+    if (origin && origin !== 'human' && message.role === 'assistant' && !message.botOwnerReport) {
       hiddenTraceCount += 1
       continue
     }
     kept.push(slot)
+    if (turnKey && slot.status !== undefined) {
+      keptStatusTurns.add(turnKey)
+    }
   }
 
   return { slots: kept, hiddenTraceCount }

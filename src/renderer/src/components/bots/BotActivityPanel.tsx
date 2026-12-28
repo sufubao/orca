@@ -17,6 +17,9 @@ import { updateBotReporting } from './bot-update-reporting'
 import { useBotPictureSetting } from '../settings/bots/use-bot-picture-setting'
 import { BotPanelHeader } from './BotPanelHeader'
 import { BotProjectContextChip } from './BotProjectContextChip'
+import { BotMissionControlSection } from './mission-control/BotMissionControlSection'
+import { useBotWorkerReturnTarget } from './mission-control/bot-worker-return-store'
+import { BotWorkerSidebarReturnBanner } from './mission-control/BotWorkerReturnButton'
 import {
   BOT_PANEL_STICKY_HEADER_CLEARANCE,
   BOT_PANEL_STICKY_HEADER_SEARCH_CLEARANCE,
@@ -86,10 +89,19 @@ export default function BotActivityPanel(): React.JSX.Element | null {
   const workspaceId = useAppStoreKey('activeWorktreeId')
   const bot = useBotForWorkspace(workspaceId)
   const group = useBotGroupForWorkspace(bot ? null : workspaceId)
+  const returnTarget = useBotWorkerReturnTarget(workspaceId, bot !== null)
   if (group) {
     return <BotGroupItemsPanel key={group.id} group={group} />
   }
   if (!bot) {
+    if (returnTarget) {
+      return (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <BotWorkerSidebarReturnBanner target={returnTarget} />
+          <ChatWorkersActivity />
+        </div>
+      )
+    }
     return <ChatWorkersActivity />
   }
   return <BotActivityForBot key={bot.id} bot={bot} />
@@ -345,6 +357,9 @@ function BotActivityTab({
         ) : null}
         {list.read && shownRead.refreshFailed ? (
           <BotItemsReadFailed stale onRetry={shownRead.retry} />
+        ) : null}
+        {!search.searching ? (
+          <BotMissionControlSection bot={bot} now={clock} offline={offline} />
         ) : null}
         {/* Asks lead Needs you in every item-read state: loading, failed or empty. */}
         <BotItemsSection

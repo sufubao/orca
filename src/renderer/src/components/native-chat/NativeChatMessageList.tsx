@@ -59,6 +59,8 @@ import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-tr
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
 import { useBotCommFilteredSlots } from './bot-comm/filter-bot-comm-slots'
+import { extractBotLiveTelemetry } from './bot-comm/bot-live-telemetry-store'
+import { BotCommLiveCapsule } from './bot-comm/BotCommLiveCapsule'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
 
@@ -207,10 +209,14 @@ export function NativeChatMessageList({
       ),
     [allSlots, journalItems, stopping, journalSubmissions, latestTurn, hostWork]
   )
-  const { slots, waitingSlots } = useBotCommFilteredSlots(
-    rawSlots,
-    rawWaitingSlots,
-    botHome !== undefined || turnBot !== undefined
+  const isBotChat = botHome !== undefined || turnBot !== undefined
+  const { slots, waitingSlots } = useBotCommFilteredSlots(rawSlots, rawWaitingSlots, isBotChat)
+  const botLiveTelemetry = useMemo(
+    () =>
+      isBotChat && session.sessionId
+        ? extractBotLiveTelemetry(session.sessionId, rawSlots, working)
+        : null,
+    [isBotChat, rawSlots, session.sessionId, working]
   )
   const navigationRequest = useNativeChatNavigationRequest(slots, transcriptKey, isVisible)
   const newRows = useNativeChatNewRowsMarker(
@@ -389,6 +395,7 @@ export function NativeChatMessageList({
                   ) : subagentId === null ? (
                     <NativeChatSwitchingAccountsLine agent={session.agent} />
                   ) : null}
+                  <BotCommLiveCapsule telemetry={botLiveTelemetry} isBotChat={isBotChat} />
                   <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
                 </NativeChatBotFindUnfoldedContext>
               </NativeChatTranscriptColumn>
