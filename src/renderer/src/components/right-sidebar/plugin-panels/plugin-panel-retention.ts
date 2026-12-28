@@ -1,4 +1,5 @@
 import { isPluginPanelTabKey } from '../../../../../shared/plugins/frames/plugin-tab-key'
+import { isBotCustomPanelTab } from '../../bots/custom-panels/bot-custom-panel-manifest'
 
 /**
  * Which plugin panels stay mounted in a window: the shown one, plus a few hidden ones whose
@@ -26,7 +27,7 @@ export const NO_RETAINED_PLUGIN_PANELS: PluginPanelRetention = []
 
 /** The plugin panel tab to show, or null when the sidebar shows no panel or another tab. */
 export function shownPluginPanelTab(sidebarShowsPanels: boolean, tab: string): string | null {
-  return sidebarShowsPanels && isPluginPanelTabKey(tab) ? tab : null
+  return sidebarShowsPanels && isPluginPanelTabKey(tab) && !isBotCustomPanelTab(tab) ? tab : null
 }
 
 export type PluginPanelRetentionInput = {

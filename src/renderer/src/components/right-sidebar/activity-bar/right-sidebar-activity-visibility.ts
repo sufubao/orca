@@ -27,19 +27,21 @@ export function getVisibleRightSidebarActivityItems(
   }: RightSidebarActivityVisibilityState
 ): ActivityBarItem[] {
   if (isGroupHome) {
-    // Plugin panels are app-wide. A group's own folder has no useful workspace panels.
-    return items.filter((item) => item.botOnly || item.pluginKey)
+    // Plugin panels are app-wide. A group's own folder has no useful workspace panels except its own custom panels.
+    return items.filter((item) => item.botOnly || item.botCustomPanel || item.pluginKey)
   }
   if (isBot) {
-    // A bot's own tabs lead; Files comes last.
+    // A bot's own tabs lead, followed by its custom panels; Files comes last.
     return [
       ...items.filter((item) => item.botOnly || item.botPageOnly),
+      ...items.filter((item) => item.botCustomPanel),
       ...items.filter((item) => item.onBotPage)
     ]
   }
   return items.filter(
     (item) =>
       !item.botPageOnly &&
+      !item.botCustomPanel &&
       (item.botOnly
         ? hasChatWorkers
         : (!item.gitOnly ||

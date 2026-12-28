@@ -28,6 +28,7 @@ import {
   type NativeChatPaneShortcut
 } from './pane/routing/native-chat-pane-shortcut'
 import type { NativeChatFileLinkContext } from './links/actions/native-chat-file-link-context'
+import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 
 export type NativeChatSurfaceTranscript = Pick<NativeChatMessageListHandle, 'revealFindMatch'> &
   Partial<
@@ -159,6 +160,11 @@ export function useNativeChatSurface({
     rootProps,
     composerRef,
     appearance,
+    isVisible,
+    isFocusedGroup,
+    workspaceKey: fileLinkContext?.worktreeId
+      ? physicalWorkspaceOf(fileLinkContext.worktreeId)
+      : null,
     find,
     findKey,
     onLinkClick,

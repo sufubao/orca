@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
+import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
+import { registerWorkspaceChatActionBridge } from '@/components/bots/custom-panels/bot-custom-panel-action-bridge'
 import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import {
   normalizeSyntaxColorScheme,
@@ -53,6 +55,16 @@ export function NativeChatSurface({
     closeLinkActions
   } = surface
   const openUiActions = useNativeChatOpenUiActionBridge(composerRef)
+  const activeWorkspaceKey = useAppStoreKey('activeWorkspaceKey')
+  const registeredWorkspaceKey =
+    surface.workspaceKey ??
+    (surface.isFocusedGroup && activeWorkspaceKey ? physicalWorkspaceOf(activeWorkspaceKey) : null)
+  useEffect(() => {
+    if (!surface.isVisible || !registeredWorkspaceKey) {
+      return
+    }
+    return registerWorkspaceChatActionBridge(registeredWorkspaceKey, openUiActions)
+  }, [surface.isVisible, registeredWorkspaceKey, openUiActions])
   const syntaxColorScheme = normalizeSyntaxColorScheme(appearance.colorScheme)
   const t3Layout = useAppStoreKey('settings', nativeChatUsesT3Layout)
   return (

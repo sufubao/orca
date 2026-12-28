@@ -3,6 +3,7 @@ import type {
   RightSidebarExplorerView
 } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import { isPluginPanelTabKey } from '../../../../../shared/plugins/frames/plugin-tab-key'
+import { isBotCustomPanelTab } from '@/components/bots/custom-panels/bot-custom-panel-manifest'
 
 export type RightSidebarRoute = {
   rightSidebarTab: ActiveRightSidebarTab
@@ -36,7 +37,11 @@ export function normalizeRightSidebarRoute(
   }
   // Plugin keys are open-ended; validate shape so restart does not reset valid routes to Explorer.
   if (typeof tab === 'string' && isPluginPanelTabKey(tab)) {
-    if (options?.installedPluginTabKeys && !options.installedPluginTabKeys.has(tab)) {
+    if (
+      !isBotCustomPanelTab(tab) &&
+      options?.installedPluginTabKeys &&
+      !options.installedPluginTabKeys.has(tab)
+    ) {
       return { rightSidebarTab: 'explorer', rightSidebarExplorerView: 'files' }
     }
     return { rightSidebarTab: tab, rightSidebarExplorerView: 'files' }

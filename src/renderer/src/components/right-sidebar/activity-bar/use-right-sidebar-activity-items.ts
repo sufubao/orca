@@ -42,6 +42,11 @@ import type { Bot } from '../../../../../shared/bot-types'
 import { usePublishedBotsNeedsYou } from '../../bots/bot-needs-you-published'
 import { useBotGroupMembers } from '../../bots/use-bot-group-members'
 import { useCanViewTeammates } from '@/runtime/teammate-view/teammate-view-owner'
+import {
+  botCustomPanelTabId,
+  resolveBotCustomPanelIcon
+} from '../../bots/custom-panels/bot-custom-panel-manifest'
+import { useBotCustomPanels } from '../../bots/custom-panels/use-bot-custom-panels'
 
 export type RightSidebarActivityItems = {
   visibleItems: ActivityBarItem[]
@@ -49,6 +54,7 @@ export type RightSidebarActivityItems = {
   pluginSystemEnabled: boolean
   pluginFetchStatus: PluginPanelsFetchStatus
   installedPluginTabKeys: Set<string>
+  botCustomPanelsLoading?: boolean
   /** Bot pages and group homes lead with Home and arrange from the bot-page order. */
   showsHomeTab: boolean
   isGroupHome: boolean
@@ -121,6 +127,11 @@ export function useRightSidebarActivityItems({
   const needsYou = isGroupHome ? groupNeedsYou : botBadges.needsYou
   const showsHomeTab = isBot || isGroupHome
   const showsPeopleTab = useCanViewTeammates(bot)
+  const { panels: botCustomPanels, loading: botCustomPanelsLoading } = useBotCustomPanels({
+    bot,
+    group,
+    enabled: rightSidebarOpen && showsHomeTab && !creatingWorktree
+  })
   const connectorsNeedingOwner = botBadges.connectorsNeedingOwner
   // Creation shows neither the prior chat's workers nor polls for them.
   const hasChatWorkers =
@@ -176,6 +187,15 @@ export function useRightSidebarActivityItems({
     })
     return [
       ...builtInItems,
+      ...botCustomPanels.map((panel): ActivityBarItem => ({
+        id: botCustomPanelTabId(panel.id),
+        icon: resolveBotCustomPanelIcon(panel.icon),
+        title: panel.title,
+        shortcut: '',
+        botCustomPanel: true,
+        labeledTab: true,
+        ...(panel.badge ? { count: panel.badge } : {})
+      })),
       // Append plugin tabs to preserve built-in navigation positions. Checked against every built-in
       // label, not only the visible ones, so a plugin tab's name never depends on what is shown.
       ...getPluginPanelActivityItems(
@@ -189,6 +209,7 @@ export function useRightSidebarActivityItems({
     ]
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- translate() reads the UI language implicitly.
   }, [
+    botCustomPanels,
     checksShortcut,
     explorerShortcut,
     pluginPanelErrors,
@@ -240,6 +261,7 @@ export function useRightSidebarActivityItems({
     pluginSystemEnabled,
     pluginFetchStatus,
     installedPluginTabKeys,
+    botCustomPanelsLoading,
     showsHomeTab,
     isGroupHome,
     groupMembers

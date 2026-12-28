@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { isPluginPanelTabKey } from '../../../../../shared/plugins/frames/plugin-tab-key'
+import { isBotCustomPanelTab } from '../../bots/custom-panels/bot-custom-panel-manifest'
 import { physicalWorkspaceOf } from '../../../../../shared/workspace/identity/person-workspace-key'
 import type { ActiveRightSidebarTab } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import { normalizeRightSidebarRoute } from '@/store/slices/right-sidebar/right-sidebar-route'
@@ -73,7 +74,12 @@ export function useRightSidebarTabSelection(
 export function useRightSidebarTabRouting(
   items: RightSidebarActivityItems
 ): RightSidebarTabRouting {
-  const { activeFolderWorkspaceKey, pluginSystemEnabled, pluginFetchStatus } = items
+  const {
+    activeFolderWorkspaceKey,
+    pluginSystemEnabled,
+    pluginFetchStatus,
+    botCustomPanelsLoading
+  } = items
   // The last shown tab per folder for this mount, used when the folder has no explicit choice.
   const folderFallbacks = useRef<Record<string, ActiveRightSidebarTab>>({})
   const lastRightSidebarRouteRequestIdRef = useRef(seenRouteRequestId)
@@ -120,12 +126,20 @@ export function useRightSidebarTabRouting(
     }
     // Failed refreshes hide panels until retry. Only a ready catalog can reject a plugin choice.
     const pendingPlugin =
-      pluginSystemEnabled && pluginFetchStatus !== 'ready' && isPluginPanelTabKey(choice)
+      (pluginSystemEnabled && pluginFetchStatus !== 'ready' && isPluginPanelTabKey(choice)) ||
+      (botCustomPanelsLoading && isBotCustomPanelTab(choice))
     appStoreActions.rememberRightSidebarTab(
       activeFolderWorkspaceKey,
       choice === effectiveTab || pendingPlugin ? choice : null
     )
-  }, [activeFolderWorkspaceKey, effectiveTab, choice, pluginSystemEnabled, pluginFetchStatus])
+  }, [
+    activeFolderWorkspaceKey,
+    effectiveTab,
+    choice,
+    pluginSystemEnabled,
+    pluginFetchStatus,
+    botCustomPanelsLoading
+  ])
   const selectActivityTab = (tab: ActiveRightSidebarTab, fromKeyboard: boolean): void => {
     // The user picked another panel: a remembered shared-agent click no longer holds this one.
     if (tab !== effectiveTab) {

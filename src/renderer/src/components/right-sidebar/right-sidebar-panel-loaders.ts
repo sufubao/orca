@@ -13,7 +13,8 @@ export const rightSidebarPanelLoaders = {
   botActivity: () => import('../bots/BotActivityPanel'),
   botConnectors: () => import('../bots/BotConnectorsPanel'),
   botChats: () => import('../bots/BotChatsPanel'),
-  botPeople: () => import('../bots/people/BotPeoplePanel')
+  botPeople: () => import('../bots/people/BotPeoplePanel'),
+  botCustomPanel: () => import('../bots/custom-panels/BotCustomPanelHost')
 } as const
 
 export const FileExplorer = lazyWithPreload(rightSidebarPanelLoaders.explorer)
