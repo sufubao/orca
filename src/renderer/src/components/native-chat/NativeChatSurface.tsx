@@ -19,6 +19,10 @@ import { NativeChatSessionHistoryScopeContext } from './native-chat-session-hist
 import { NativeChatLinkProviders } from './links/actions/NativeChatLinkProviders'
 import type { NativeChatSurfaceState } from './use-native-chat-surface'
 import { NativeChatVideoNotesHost } from './media/notes/video/NativeChatVideoNotesHost'
+import {
+  NativeChatOpenUiActionContext,
+  useNativeChatOpenUiActionBridge
+} from './openui/openui-action-context'
 
 /** Every chat screen's root: the surface's handlers, appearance, context menu, link popover, and
  *  the link handler its rows read, and the Session History its composer's `/resume` opens. */
@@ -38,6 +42,7 @@ export function NativeChatSurface({
   const {
     rootRef,
     rootProps,
+    composerRef,
     appearance,
     onLinkClick,
     openFile,
@@ -47,6 +52,7 @@ export function NativeChatSurface({
     linkActionRequest,
     closeLinkActions
   } = surface
+  const openUiActions = useNativeChatOpenUiActionBridge(composerRef)
   const syntaxColorScheme = normalizeSyntaxColorScheme(appearance.colorScheme)
   const t3Layout = useAppStoreKey('settings', nativeChatUsesT3Layout)
   return (
@@ -77,11 +83,13 @@ export function NativeChatSurface({
         <SyntaxColorSchemeContext.Provider value={syntaxColorScheme}>
           <NativeChatLinkProviders links={{ onLinkClick, openFile }}>
             <NativeChatSessionHistoryScopeContext.Provider value={sessionHistory}>
-              <NativeChatFindQueryContext
-                value={find.isOpen ? nativeChatFindQuery(find.query) : ''}
-              >
-                {children}
-              </NativeChatFindQueryContext>
+              <NativeChatOpenUiActionContext.Provider value={openUiActions}>
+                <NativeChatFindQueryContext
+                  value={find.isOpen ? nativeChatFindQuery(find.query) : ''}
+                >
+                  {children}
+                </NativeChatFindQueryContext>
+              </NativeChatOpenUiActionContext.Provider>
             </NativeChatSessionHistoryScopeContext.Provider>
           </NativeChatLinkProviders>
         </SyntaxColorSchemeContext.Provider>

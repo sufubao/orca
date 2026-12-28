@@ -13,6 +13,8 @@ import { NativeChatHtmlPreview, NativeChatHtmlViewToggle } from './NativeChatHtm
 import { isHtmlDocumentCodeBlock } from '../../../../../../shared/markdown/html-document-fences'
 import { useNativeChatFindInDrawnSource } from '../../viewport/find/NativeChatFindDrawnSource'
 import { observeTranscriptVisibility } from '../../media/images/native-chat-image-visibility'
+import { isOpenUiFenceLanguage } from '../../openui/openui-fence'
+import { NativeChatOpenUiBlock } from '../../openui/NativeChatOpenUiBlock'
 
 /** Code fences need their own copy target rather than the whole chat message. */
 export function NativeChatCodeBlock({
@@ -37,11 +39,12 @@ export function NativeChatCodeBlock({
   // Keep wrap state in the transcript store so windowing and streaming block recuts cannot reset it; never persist it.
   const blockKey =
     rowKey === undefined || sourceLine === undefined ? undefined : `${rowKey}:${sourceLine}`
+  const openUi = !plain && Boolean(language && isOpenUiFenceLanguage(language))
   const { open: wrapped, setOpen: setWrapped } = useNativeChatDisclosure(
     blockKey && `code-wrap:${blockKey}`,
     false
   )
-  const htmlDocument = !plain && isHtmlDocumentCodeBlock(language, code)
+  const htmlDocument = !plain && !openUi && isHtmlDocumentCodeBlock(language, code)
   const { open: previewOpen, setOpen: setPreviewing } = useNativeChatDisclosure(
     blockKey && `code-preview:${blockKey}`,
     false
@@ -52,8 +55,18 @@ export function NativeChatCodeBlock({
   const foundUnderPreview = useNativeChatFindInDrawnSource(previewing ? code : null)
   const sourceHidden = previewing && !foundUnderPreview
   const content = useRef<HTMLPreElement | null>(null)
-  const highlights = Boolean(language && code && !plain)
+  const highlights = Boolean(language && code && !plain && !openUi)
   const colored = useSeenOnScreen(content, highlights && deferHighlight && !sourceHidden)
+  if (openUi && language) {
+    return (
+      <NativeChatOpenUiBlock
+        code={code}
+        language={language}
+        blockKey={blockKey}
+        streaming={growing && !fenceClosed}
+      />
+    )
+  }
   const actions = code ? (
     <>
       <NativeChatCodeWrapButton wrapped={wrapped} onToggle={() => setWrapped(!wrapped)} />

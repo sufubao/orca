@@ -157,6 +157,7 @@ export function useNativeChatSurface({
   return {
     rootRef,
     rootProps,
+    composerRef,
     appearance,
     find,
     findKey,

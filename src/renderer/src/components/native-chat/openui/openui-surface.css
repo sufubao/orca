@@ -1,0 +1,46 @@
+@import '@openuidev/react-ui/index.css';
+
+[data-openui-canvas] {
+  color: var(--openui-text-neutral-primary);
+  font-family: var(--openui-font-body);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Isolate OpenUI components from unlayered .native-chat-markdown and t3-chat prose rules. */
+.native-chat-markdown [data-openui-canvas] :is(th, td) {
+  min-width: 0;
+}
+
+.native-chat-markdown [data-openui-canvas] table {
+  font-size: inherit;
+}
+
+.native-chat-markdown [data-openui-canvas] :is(h1, h2, h3) {
+  font-size: revert-layer;
+}
+
+.native-chat-markdown [data-openui-canvas] a {
+  text-decoration-color: inherit;
+  text-underline-offset: auto;
+}
+
+.native-chat-markdown [data-openui-canvas] :not(pre) > code,
+[data-native-chat-root][data-native-chat-layout='t3code']
+  .native-chat-markdown
+  [data-openui-canvas]
+  :not(pre)
+  > code {
+  box-shadow: none;
+  outline: none;
+  border: 0;
+  background: var(--openui-sunk);
+  color: var(--openui-text-neutral-primary);
+  padding: 0.1em 0.35em;
+  line-height: 1.4;
+}
+
+[data-openui-canvas] .openui-table-container,
+[data-openui-canvas] .openui-card {
+  max-width: 100%;
+}
