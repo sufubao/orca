@@ -31,6 +31,7 @@ import { botGroupMenuActions } from './bot-group-menu-actions'
 import { useMobileBotQueueFollowUps } from '../session/native-chat/preferences/use-mobile-native-chat-queue-follow-ups'
 import { sendGroupPost, groupStop } from './bot-group-operations'
 import { MobileBotGroupRoomBar } from './MobileBotGroupRoomBar'
+import { MobileProjectRoomBar } from './project-rooms/MobileProjectRoomBar'
 import { useMobileBotGroupThreads, useStartBotGroupThread } from './use-closed-bot-group-threads'
 import { MobileBotFaceStack } from './MobileBotFaceStack'
 import { useMobileBotGroupTranscript } from './use-mobile-bot-group-transcript'
@@ -221,6 +222,7 @@ export function MobileBotGroupRoom({
           </>
         }
       />
+      <MobileProjectRoomBar client={client} groupId={groupId} connected={connected} />
       {anyRoomGroup?.threads?.length || threads.threadId ? (
         <MobileBotGroupRoomBar
           group={anyRoomGroup ?? { name: '', threads: [] }}

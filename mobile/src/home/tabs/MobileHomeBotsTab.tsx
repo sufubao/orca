@@ -3,6 +3,7 @@ import { MobileBotFaceIcon } from '../../components/icons/MobileBotFaceIcon'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated as ScrollAnimated, View } from 'react-native'
 import type { HostInstance } from 'react-native'
+import { useMobileHomeProjectRooms } from '../../bots/project-rooms/use-mobile-home-project-rooms'
 import { BOT_HERO_FACE } from '../../bots/MobileBotAvatar'
 import { MobileBotFaceStack } from '../../bots/MobileBotFaceStack'
 import { MobileBotsListEnd } from '../../bots/MobileBotsSectionHeader'
@@ -32,7 +33,7 @@ import {
   useSharedAgentRequests
 } from '../bots/MobileSharedAgentRequestRows'
 import type { MobileHomeData } from '../use-mobile-home-data'
-import { filterHomeBotRows, MobileHomeBotsBottomBar } from './MobileHomeBotsBottomBar'
+import { MobileHomeBotsBottomBar } from './MobileHomeBotsBottomBar'
 import { MobileHomeSectionHeading } from '../MobileHomeSectionHeading'
 import { useHomeBotAskLines } from '../bots/use-home-bot-ask-lines'
 import { homeBotFolders } from '../bots/home-bot-folders'
@@ -144,6 +145,16 @@ export function MobileHomeBotsTab(props: {
       }
     />
   )
+  const { rows } = data.bots
+  const listedRows = useWhileActive(rows, props.active)
+  const folderSource = useWhileActive(data.bots.folderSource, props.active)
+  const activeAsks = useWhileActive(data.needsYou.asks, props.active)
+  const activeUnfetchedItemsByBot = useWhileActive(data.needsYou.unfetchedItemsByBot, props.active)
+  const askingBotIds = useWhileActive(data.needsYou.askingBotIds, props.active)
+  const activeNow = useWhileActive(data.agentList.now, props.active)
+  const folders = useMemo(() => homeBotFolders(folderSource), [folderSource])
+  const projectRooms = useMobileHomeProjectRooms(data, props.active, listedRows, query, folders)
+  const { shown } = projectRooms
   const chrome = (
     <>
       <PullDownMenu
@@ -153,19 +164,8 @@ export function MobileHomeBotsTab(props: {
         onClose={() => setMenuOpen(false)}
       />
       {newGroup.sheets}
+      {projectRooms.sheet}
     </>
-  )
-  const { rows } = data.bots
-  const listedRows = useWhileActive(rows, props.active)
-  const folderSource = useWhileActive(data.bots.folderSource, props.active)
-  const activeAsks = useWhileActive(data.needsYou.asks, props.active)
-  const activeUnfetchedItemsByBot = useWhileActive(data.needsYou.unfetchedItemsByBot, props.active)
-  const askingBotIds = useWhileActive(data.needsYou.askingBotIds, props.active)
-  const activeNow = useWhileActive(data.agentList.now, props.active)
-  const folders = useMemo(() => homeBotFolders(folderSource), [folderSource])
-  const shown = useMemo(
-    () => filterHomeBotRows(listedRows, query, folders),
-    [listedRows, query, folders]
   )
   const { onOpenBot } = props
   const { askLines, askCount } = useHomeBotAskLines({
@@ -335,6 +335,7 @@ export function MobileHomeBotsTab(props: {
             </>
           ) : null}
           <View style={styles.content}>
+            {!narrowed ? projectRooms.banner : null}
             {!narrowed && notice.failures.length > 0 ? (
               <HomeBotsReadFailure failures={notice.failures} inline />
             ) : null}
