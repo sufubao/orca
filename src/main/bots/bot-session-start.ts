@@ -5,6 +5,8 @@ import type { BotRunFields } from './bot-run-message-body'
 
 export type BotSessionStart = {
   sessionId?: string
+  /** Optional physical cwd override (used by Git worktree clones for OS-level brain isolation). */
+  hostLaunchDirectory?: string
   message?: { text: string; clientMessageId: string; run?: BotRunFields }
   /** Background work that cancels instead of installing the host once it is shutting down. */
   refuseDuringShutdown?: true

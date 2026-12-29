@@ -1,5 +1,5 @@
 import React from 'react'
-import { Download, FolderPlus, LayoutTemplate, Link2, Plus, Users } from 'lucide-react'
+import { Download, FolderPlus, GitBranch, LayoutTemplate, Link2, Plus, Users } from 'lucide-react'
 import { BotFaceIcon } from '@/components/icons/BotFaceIcon'
 import { Button } from '@/components/ui/button'
 import {
@@ -23,6 +23,7 @@ export function BotSidebarNewMenu({
   onNewBot,
   onImport,
   onNewGroup,
+  onNewProjectRoom,
   onNewFolder
 }: {
   open: boolean
@@ -32,6 +33,7 @@ export function BotSidebarNewMenu({
   onNewBot: () => void
   onImport: () => void
   onNewGroup: () => void
+  onNewProjectRoom?: () => void
   onNewFolder?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -85,6 +87,12 @@ export function BotSidebarNewMenu({
             )}
           />
         )}
+        {onNewProjectRoom ? (
+          <DropdownMenuItem onSelect={onNewProjectRoom}>
+            <GitBranch />
+            新建项目群（分身 Worktree）
+          </DropdownMenuItem>
+        ) : null}
         {onNewFolder && (
           <DropdownMenuItem onSelect={onNewFolder}>
             <FolderPlus />

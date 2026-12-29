@@ -36,6 +36,7 @@ export type StructuredAgentSessionCreateIntentInput = {
   worktree: string
   agent: StructuredAgentId
   callerKey?: string
+  hostLaunchDirectory?: string
   forkFrom?: { sessionId: string; throughItemId: string }
   resumeFrom?: StructuredAgentSessionResumeSource
   structuredAgentCliSourceEvidence?: StructuredAgentCliSourceEvidence

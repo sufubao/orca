@@ -40,6 +40,7 @@ import { MCP_SERVER_PASTE_METHODS } from './mcp-servers-paste'
 import { BOT_COMPOSIO_METHODS } from './bots-composio'
 import { BOT_COMPOSIO_EVENTS_METHODS } from './bots-composio-events'
 import { BOT_CLONE_METHODS } from './bots-clones'
+import { BOT_PROJECT_METHODS } from './bots-projects'
 import { WEBHOOK_METHODS } from './webhooks'
 
 export const BOT_RPC_METHODS = [
@@ -85,5 +86,6 @@ export const BOT_RPC_METHODS = [
   ...BOT_COMPOSIO_METHODS,
   ...BOT_COMPOSIO_EVENTS_METHODS,
   ...BOT_CLONE_METHODS,
+  ...BOT_PROJECT_METHODS,
   ...WEBHOOK_METHODS
 ] as const

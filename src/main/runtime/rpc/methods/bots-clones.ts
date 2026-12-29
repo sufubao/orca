@@ -141,6 +141,7 @@ export const BOT_CLONE_METHODS = [
           params.task.length > 28 ? `${params.task.slice(0, 28).trim()}…` : params.task
         sessionId = await startBotSession(runtime, onAgent, {
           actsFor: { actsFor: [...OWNER_ACTS_FOR] },
+          hostLaunchDirectory: clone.worktreePath,
           userConversationName: `分身 · ${shortTitle}`,
           message: {
             clientMessageId: randomUUID(),

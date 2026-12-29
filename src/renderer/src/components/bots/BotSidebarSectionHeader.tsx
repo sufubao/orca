@@ -35,7 +35,8 @@ export function BotSidebarSectionHeader({
   canCreateGroup,
   onNewBot,
   onImport,
-  onNewGroup
+  onNewGroup,
+  onNewProjectRoom
 }: {
   windowScoped: boolean
   flushTop?: boolean
@@ -60,6 +61,7 @@ export function BotSidebarSectionHeader({
   onNewBot: () => void
   onImport: () => void
   onNewGroup: () => void
+  onNewProjectRoom?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const folders = React.useContext(FolderMenuContext)
@@ -124,6 +126,7 @@ export function BotSidebarSectionHeader({
               onNewBot={onNewBot}
               onImport={onImport}
               onNewGroup={onNewGroup}
+              onNewProjectRoom={onNewProjectRoom}
               onNewFolder={
                 folders && !windowScoped ? () => folders.edit({ kind: 'new', keys: [] }) : undefined
               }

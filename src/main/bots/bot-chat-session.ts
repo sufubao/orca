@@ -293,6 +293,7 @@ export async function startBotSession(
       payloadFingerprint: ''
     },
     worktree: botWorkspaceSelector(bot),
+    ...(input.hostLaunchDirectory ? { hostLaunchDirectory: input.hostLaunchDirectory } : {}),
     agent: bot.agent,
     // Whom it acts for names its tab's person; background work has none.
     person: input.background ? 'no-one' : actsForTabPerson(bot, input.actsFor.actsFor),

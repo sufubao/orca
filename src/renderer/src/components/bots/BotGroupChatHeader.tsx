@@ -3,6 +3,7 @@ import type { BotGroup } from '../../../../shared/bots/bot-group'
 import { botGroupFaces } from '../../../../shared/bots/bot-group-face-layout'
 import { BotGroupFaces } from './BotGroupFaces'
 import { useBotGroupMembers } from './use-bot-group-members'
+import { ProjectRoomHeaderControls } from './project-rooms/ProjectRoomHeaderControls'
 
 export function BotGroupChatHeader({
   group,
@@ -30,6 +31,7 @@ export function BotGroupChatHeader({
       >
         {title}
       </h2>
+      <ProjectRoomHeaderControls group={group} />
     </header>
   )
 }

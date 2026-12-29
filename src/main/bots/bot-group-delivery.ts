@@ -23,6 +23,7 @@ import { settleDeadGroupMailTurns } from './bot-group-dead-mail-turns'
 import { reserveGroupTurns } from './bot-group-turn-reservation'
 import { assertTurnActive, recordTurnError } from './bot-group-stopped-turn'
 import { botGroupTurnBody } from './bot-group-turn-body'
+import { resolveProjectCloneTurnContext } from './project-rooms/project-room-store'
 import { botSessionCliCommand } from './bot-session-cli-command'
 import { botGroupRoomTitle } from './bot-group-member-chat-names'
 import { sendGroupTurnInMode } from './bot-group-follow-up-delivery'
@@ -169,16 +170,23 @@ export async function deliverTurn(
     const original =
       (message.mentioned && message.rootRequestId && groups.store.message(message.rootRequestId)) ||
       message
+    const groupRecord = groups.store.get(message.groupId)
+    const projectClone = await resolveProjectCloneTurnContext(
+      groupRecord,
+      turn,
+      groups.runtime.bots.list()
+    )
     const body = message.command
       ? structuredAgentSessionCompactBody(message.command.instructions)
       : botGroupTurnBody({
           message,
           original,
           botName: turn.botName,
-          roomName: botGroupRoomTitle(groups.store.get(message.groupId), message.threadId),
+          roomName: botGroupRoomTitle(groupRecord, message.threadId),
           context,
           run,
-          cliCommand: botSessionCliCommand(turn.sessionId)
+          cliCommand: botSessionCliCommand(turn.sessionId),
+          projectClone
         })
     const outcome = await sendGroupTurnInMode(groups, message, run, {
       kind: 'structured-session',

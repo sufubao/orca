@@ -5,6 +5,20 @@ import type {
   StructuredAgentSessionFirstMessage
 } from '../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 
+import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
+import type { AgentSessionAttachParams } from '../../../../../native-chat/agent-session-wire/acquisition/structured-agent-session-attach'
+import type { StructuredAgentSessionCreateOptions } from '../../../../../native-chat/agent-session-wire/acquisition/structured-agent-session-create'
+import type { StructuredAgentId } from '../../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+
+export type PreparedStructuredAgentSessionCreate = {
+  host: StructuredAgentSessionHost
+  attachParams: AgentSessionAttachParams
+  hostLaunchDirectory?: string
+  catalogModels?: StructuredAgentSessionCreateOptions['catalogModels']
+  tab: { workspaceId: string; agent: StructuredAgentId } | null
+  atRest?: StructuredAgentSessionCreateOptions
+}
+
 /** New creates keep the immutable client intent in the ledger; legacy creates keep attach identity. */
 export function structuredAgentSessionCreateIntentFingerprint(params: {
   envelope: AgentSessionMutationEnvelope

@@ -196,6 +196,15 @@ import {
   BotCloneSpawnParams
 } from './bot-clone-params'
 import {
+  BotProjectCreateParams,
+  BotProjectDissolveParams,
+  BotProjectDissolvePreviewParams,
+  BotProjectReopenParams,
+  BotProjectSyncFromMainParams,
+  BotProjectUpdateMetaParams,
+  BotProjectsListParams
+} from './bot-project-params'
+import {
   BotOfferKey,
   BotRemoteOfferReceipt,
   BotRemoteOfferReservation,
@@ -1662,6 +1671,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.offer.reserve': BotRemoteOfferReserve,
   'bots.offer.settle': BotRemoteOfferReceipt,
   'bots.owner.report': BotOwnerReportParams,
+  'bots.projects.create': BotProjectCreateParams,
+  'bots.projects.dissolve': BotProjectDissolveParams,
+  'bots.projects.dissolvePreview': BotProjectDissolvePreviewParams,
+  'bots.projects.list': BotProjectsListParams,
+  'bots.projects.reopen': BotProjectReopenParams,
+  'bots.projects.syncFromMain': BotProjectSyncFromMainParams,
+  'bots.projects.updateMeta': BotProjectUpdateMetaParams,
   'bots.request.outcome': BotRequestOutcomeParams,
   'bots.roster': BotRoster,
   'bots.sendRunAgain': BotRunSendAgainParams,
