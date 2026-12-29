@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { isPluginPanelTabKey } from '../../../../../shared/plugins/frames/plugin-tab-key'
+import { normalizeRightSidebarRoute } from '@/store/slices/right-sidebar/right-sidebar-route'
 import {
   botCustomPanelIdFromTab,
   botCustomPanelTabId,
@@ -72,8 +74,12 @@ describe('bot custom panel manifest & security boundaries', () => {
 
     const tab = botCustomPanelTabId('ceo-radar')
     expect(isBotCustomPanelTab(tab)).toBe(true)
+    expect(isPluginPanelTabKey(tab)).toBe(true)
+    expect(
+      normalizeRightSidebarRoute(tab, { installedPluginTabKeys: new Set() }).rightSidebarTab
+    ).toBe(tab)
     expect(botCustomPanelIdFromTab(tab)).toBe('ceo-radar')
-    expect(botCustomPanelIdFromTab('plugin:bot-panel:../escape')).toBeNull()
+    expect(botCustomPanelIdFromTab('plugin:orca.bot-panel/../escape')).toBeNull()
   })
 
   it('prevents prototype traversal in template interpolation and script breakout in HTML srcDoc', () => {

@@ -2,7 +2,7 @@ import type { ActiveRightSidebarTab } from '../../../../../shared/ui-chrome/ui-c
 import { resolvePluginIconGlyph } from '../../plugins/plugin-icon-glyphs'
 import { Puzzle, type LucideIcon } from 'lucide-react'
 
-export const BOT_CUSTOM_PANEL_TAB_PREFIX = 'plugin:bot-panel:'
+export const BOT_CUSTOM_PANEL_TAB_PREFIX = 'plugin:orca.bot-panel/'
 export const BOT_CUSTOM_PANELS_DIR = 'panels'
 export const BOT_CUSTOM_PANEL_MIN_REFRESH_SECONDS = 5
 export const BOT_CUSTOM_PANEL_MAX_REFRESH_SECONDS = 3600
@@ -26,7 +26,7 @@ export type BotCustomPanelDescriptor = {
   refreshSeconds?: number
 }
 
-const PANEL_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/
+const PANEL_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const WINDOWS_DRIVE_PATTERN = /^[a-zA-Z]:/
 
 function hasControlChar(value: string): boolean {
@@ -80,8 +80,13 @@ export function botCustomPanelIdFromTab(tab: string | null | undefined): string 
 }
 
 export function sanitizeBotPanelId(raw: string): string | null {
-  const normalized = raw.trim().toLowerCase()
-  return PANEL_ID_PATTERN.test(normalized) ? normalized : null
+  const normalized = raw
+    .trim()
+    .toLowerCase()
+    .replaceAll('_', '-')
+    .replaceAll(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+  return normalized.length <= 64 && PANEL_ID_PATTERN.test(normalized) ? normalized : null
 }
 
 /** Validates a relative path stays strictly inside its owning directory without traversal. */
