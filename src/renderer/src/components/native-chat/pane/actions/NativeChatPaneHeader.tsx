@@ -13,7 +13,6 @@ import { NativeChatPaneSplitButton } from './NativeChatPaneSplitButton'
 import { useBotForChatTab } from '../../../bots/bot-workspace'
 import { BotHomeBanner } from '../../../bots/home-chat/BotHomeBanner'
 import { BotLiveTelemetryBar } from '../../../bots/mission-control/BotLiveTelemetryBar'
-import { BotWorkerReturnButton } from '../../../bots/mission-control/BotWorkerReturnButton'
 import { BotCommModeToggle } from '../../bot-comm/BotCommModeToggle'
 import { botHomeOfSession, botSharePersonName } from '../../../../../../shared/bots/bot-home-of'
 import { useSharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
@@ -104,9 +103,7 @@ export function NativeChatPaneHeader({
           <BotHomeBanner bot={bot} note={homeNote} opensPage={sharedHost === null} />
           <BotLiveTelemetryBar bot={bot} />
         </>
-      ) : (
-        <BotWorkerReturnButton worktreeId={worktreeId} onBotHomeChat={false} />
-      )}
+      ) : null}
       <div className="pane-title-actions ml-auto flex shrink-0 items-center gap-0">
         {homeOf !== null && bot ? <BotCommModeToggle bot={bot} /> : null}
         {handOff && focused ? (

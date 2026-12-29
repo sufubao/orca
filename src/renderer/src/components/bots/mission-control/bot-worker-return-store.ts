@@ -74,7 +74,8 @@ function matchesWorkerWorktree(workerWorktreeId: string | null, activeWorktreeId
 
 export function useBotWorkerReturnTarget(
   activeWorktreeId: string | null | undefined,
-  onBotHomeChat = false
+  onBotHomeChat = false,
+  activeSessionId?: string | null
 ): BotWorkerReturnTarget | null {
   const target = useSyncExternalStore(
     (listener) => {
@@ -85,6 +86,9 @@ export function useBotWorkerReturnTarget(
     () => null
   )
   if (!target || !activeWorktreeId || onBotHomeChat) {
+    return null
+  }
+  if (activeSessionId && target.bot.chatSessionId && activeSessionId === target.bot.chatSessionId) {
     return null
   }
   if (matchesWorkerWorktree(target.workerWorktreeId, activeWorktreeId)) {
