@@ -4,11 +4,19 @@ export type BotPanelOwnerMeta = {
   name: string
 }
 
+export type BotPanelRuntimeSnapshot = {
+  activeWorkerCount: number
+  runningWorkers: { id: string; title: string; at: number; tool?: string }[]
+  automationsCount: number
+  latestWorkerAt: number | null
+}
+
 export type BotPanelHtmlBuildInput = {
   html: string
   theme: 'dark' | 'light'
   token: string
   data: unknown
+  runtime?: BotPanelRuntimeSnapshot | null
   owner: BotPanelOwnerMeta
 }
 
@@ -35,6 +43,7 @@ function buildBridgeHead(input: BotPanelHtmlBuildInput): string {
     theme: input.theme,
     token: input.token,
     data: input.data ?? null,
+    runtime: input.runtime ?? null,
     owner: input.owner
   })
   return `<meta http-equiv="Content-Security-Policy" content="${SANDBOX_CSP}">
@@ -69,6 +78,7 @@ html, body {
   var api = {
     theme: boot.theme,
     data: boot.data,
+    runtime: boot.runtime,
     owner: boot.owner,
     sendPrompt: function (text) {
       if (typeof text === 'string' && text.trim()) post('orca:send-prompt', { text: text });
@@ -90,6 +100,9 @@ html, body {
     if (!msg || msg.__orcaBotPanelHost !== true || msg.token !== boot.token) return;
     if (msg.type === 'orca:update') {
       api.data = msg.data;
+      if (msg.runtime !== undefined) {
+        api.runtime = msg.runtime;
+      }
       if (msg.theme === 'dark' || msg.theme === 'light') {
         api.theme = msg.theme;
         document.documentElement.dataset.theme = msg.theme;

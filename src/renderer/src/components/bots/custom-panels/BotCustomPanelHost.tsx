@@ -13,6 +13,7 @@ import type { AppState } from '@/store/types'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import { useBotForWorkspace, useBotGroupForWorkspace } from '../bot-workspace'
+import { useBotActivity } from '../use-bot-activity'
 import {
   botHomeKey,
   readBotHomeFile,
@@ -24,6 +25,7 @@ import {
   sendPromptToWorkspaceChat
 } from './bot-custom-panel-action-bridge'
 import { botCustomPanelIdFromTab } from './bot-custom-panel-manifest'
+import type { BotPanelRuntimeSnapshot } from './bot-custom-panel-html-srcdoc'
 import { notifyBotCustomPanelsRefresh, useBotCustomPanels } from './use-bot-custom-panels'
 import { BotCustomPanelView } from './BotCustomPanelView'
 
@@ -52,6 +54,21 @@ export function BotCustomPanelHost({
   const isFolderWorkspace = parseWorkspaceKey(physicalWorkspaceId ?? '')?.type === 'folder'
   const bot = useBotForWorkspace(isFolderWorkspace ? physicalWorkspaceId : null)
   const group = useBotGroupForWorkspace(isFolderWorkspace && !bot ? physicalWorkspaceId : null)
+  const botActivity = useBotActivity(rightSidebarOpen ? bot : null)
+  const runtimeSnapshot = useMemo<BotPanelRuntimeSnapshot>(
+    () => ({
+      activeWorkerCount: botActivity.workers.length,
+      runningWorkers: botActivity.workers.map((w) => ({
+        id: w.dispatchId || w.key,
+        title: w.title,
+        at: w.at,
+        ...(w.tool ? { tool: w.tool.name } : {})
+      })),
+      automationsCount: botActivity.automations.filter((a) => a.automation.enabled).length,
+      latestWorkerAt: botActivity.workers[0]?.at ?? null
+    }),
+    [botActivity]
+  )
   const {
     panels,
     loading: catalogLoading,
@@ -219,6 +236,7 @@ export function BotCustomPanelHost({
       descriptor={descriptor}
       content={content}
       data={data}
+      runtime={runtimeSnapshot}
       loading={loading}
       refreshing={refreshing}
       error={error}

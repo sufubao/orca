@@ -1,5 +1,6 @@
 import type { Bot } from '../../../../../shared/bot-types'
 import { BotMissionBrainCard } from './BotMissionBrainCard'
+import { BotMissionClonesCard } from './BotMissionClonesCard'
 import { BotMissionTimelineCard } from './BotMissionTimelineCard'
 import { BotMissionWorkersCard } from './BotMissionWorkersCard'
 
@@ -16,6 +17,7 @@ export function BotMissionControlSection({
   return (
     <div data-bot-mission-control="" className="flex flex-col gap-2">
       <BotMissionWorkersCard bot={bot} />
+      <BotMissionClonesCard bot={bot} offline={offline} />
       <BotMissionTimelineCard bot={bot} now={now} />
       <BotMissionBrainCard bot={bot} offline={offline} />
     </div>

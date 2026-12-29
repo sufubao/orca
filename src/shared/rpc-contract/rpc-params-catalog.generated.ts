@@ -187,6 +187,15 @@ import {
   BotSlackIconWanted
 } from './bot-avatar-params'
 import {
+  BotBrainDiffParams,
+  BotBrainDiscardParams,
+  BotBrainInitParams,
+  BotBrainMergeParams,
+  BotBrainRevertParams,
+  BotBrainStatusParams,
+  BotCloneSpawnParams
+} from './bot-clone-params'
+import {
   BotOfferKey,
   BotRemoteOfferReceipt,
   BotRemoteOfferReservation,
@@ -1524,6 +1533,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.avatar.slackIcon.upload': BotSlackIconUpload,
   'bots.avatar.slackIcon.wanted': BotSlackIconWanted,
   'bots.avatar.upload': BotAvatarUpload,
+  'bots.brain.diff': BotBrainDiffParams,
+  'bots.brain.discard': BotBrainDiscardParams,
+  'bots.brain.init': BotBrainInitParams,
+  'bots.brain.merge': BotBrainMergeParams,
+  'bots.brain.revert': BotBrainRevertParams,
+  'bots.brain.status': BotBrainStatusParams,
   'bots.chat.open': BotChat,
   'bots.chat.reset': BotChatReset,
   'bots.chatTree': BotChatTreeRead,
@@ -1535,6 +1550,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.chats.search': BotChatSearch,
   'bots.chats.seen': BotChatsSeen,
   'bots.chats.unseen': null,
+  'bots.clones.spawn': BotCloneSpawnParams,
   'bots.composio.add': ComposioBot,
   'bots.composio.app': ComposioApp,
   'bots.composio.apps': ComposioApps,

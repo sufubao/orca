@@ -9,7 +9,8 @@ import {
 import {
   buildSandboxedPanelSrcDoc,
   parseBotPanelIframeMessage,
-  type BotPanelOwnerMeta
+  type BotPanelOwnerMeta,
+  type BotPanelRuntimeSnapshot
 } from './bot-custom-panel-html-srcdoc'
 import {
   interpolatePanelTemplate,
@@ -32,6 +33,7 @@ export type BotCustomPanelViewProps = {
   descriptor: BotCustomPanelDescriptor
   content: string | null
   data: unknown
+  runtime?: BotPanelRuntimeSnapshot | null
   loading: boolean
   refreshing?: boolean
   error: string | null
@@ -48,6 +50,7 @@ export type BotCustomPanelViewProps = {
 function HtmlPanelFrame({
   html,
   data,
+  runtime,
   theme,
   owner,
   title,
@@ -58,6 +61,7 @@ function HtmlPanelFrame({
 }: {
   html: string
   data: unknown
+  runtime?: BotPanelRuntimeSnapshot | null
   theme: 'dark' | 'light'
   owner: BotPanelOwnerMeta
   title: string
@@ -72,6 +76,7 @@ function HtmlPanelFrame({
   handlersRef.current = { onSendPrompt, onOpenFile, onOpenUrl, onRefresh }
 
   const initialDataRef = useRef(data)
+  const initialRuntimeRef = useRef(runtime ?? null)
   const initialThemeRef = useRef(theme)
   const srcDoc = useMemo(
     () =>
@@ -80,6 +85,7 @@ function HtmlPanelFrame({
         theme: initialThemeRef.current,
         token,
         data: initialDataRef.current,
+        runtime: initialRuntimeRef.current,
         owner
       }),
     // Rebuild iframe document when HTML source or owner identity changes.
@@ -88,12 +94,20 @@ function HtmlPanelFrame({
 
   useEffect(() => {
     initialDataRef.current = data
+    initialRuntimeRef.current = runtime ?? null
     initialThemeRef.current = theme
     iframeRef.current?.contentWindow?.postMessage(
-      { __orcaBotPanelHost: true, token, type: 'orca:update', data, theme },
+      {
+        __orcaBotPanelHost: true,
+        token,
+        type: 'orca:update',
+        data,
+        runtime: runtime ?? null,
+        theme
+      },
       '*'
     )
-  }, [data, theme, token])
+  }, [data, runtime, theme, token])
 
   useEffect(() => {
     const onMessage = (event: MessageEvent): void => {
@@ -142,6 +156,7 @@ export function BotCustomPanelView({
   descriptor,
   content,
   data,
+  runtime,
   loading,
   refreshing = false,
   error,
@@ -252,6 +267,7 @@ export function BotCustomPanelView({
         <HtmlPanelFrame
           html={renderedText}
           data={data}
+          runtime={runtime}
           theme={theme}
           owner={owner}
           title={descriptor.title}
