@@ -16,8 +16,20 @@ import {
   syncProjectRoomFromMain,
   updateProjectRoomMeta
 } from '../../../bots/project-rooms/project-room-service'
-import { assertBotGroupOwner } from './bot-groups'
-import { defineMethod, notShared, type RpcContext } from '../core'
+import { defineMethod, InvalidArgumentError, notShared, type RpcContext } from '../core'
+
+/** Allows desktop, paired devices, and local host bots/CLI (e.g. CEO orchestrator) to manage project rooms. */
+function assertProjectRoomCaller(context: Pick<RpcContext, 'caller'>): void {
+  const kind = context.caller?.kind
+  if (kind === 'desktop' || kind === 'paired-device' || kind === 'local-cli') {
+    return
+  }
+  throw new Error('Project room orchestration requires the host owner or a local bot caller.')
+}
+
+function isLocalBotCaller(context: Pick<RpcContext, 'caller'>): boolean {
+  return context.caller?.kind === 'local-cli'
+}
 
 function shouldOpenTabOnHost(
   context: Pick<RpcContext, 'caller'>,
@@ -42,7 +54,7 @@ export const BOT_PROJECT_METHODS = [
     ...notShared('workspace'),
     params: BotProjectCreateParams,
     handler: async (params, context) => {
-      assertBotGroupOwner(context)
+      assertProjectRoomCaller(context)
       return createProjectRoom(context.runtime, params, {
         openTab: shouldOpenTabOnHost(context, params.openTab)
       })
@@ -53,7 +65,7 @@ export const BOT_PROJECT_METHODS = [
     ...notShared('workspace'),
     params: BotProjectUpdateMetaParams,
     handler: async (params, context) => {
-      assertBotGroupOwner(context)
+      assertProjectRoomCaller(context)
       return { project: await updateProjectRoomMeta(context.runtime, params) }
     }
   }),
@@ -62,7 +74,7 @@ export const BOT_PROJECT_METHODS = [
     ...notShared('workspace'),
     params: BotProjectSyncFromMainParams,
     handler: async (params, context) => {
-      assertBotGroupOwner(context)
+      assertProjectRoomCaller(context)
       return { results: await syncProjectRoomFromMain(context.runtime, params) }
     }
   }),
@@ -71,7 +83,7 @@ export const BOT_PROJECT_METHODS = [
     ...notShared('workspace'),
     params: BotProjectDissolvePreviewParams,
     handler: async (params, context) => {
-      assertBotGroupOwner(context)
+      assertProjectRoomCaller(context)
       return { preview: await previewProjectRoomDissolve(context.runtime, params.groupId) }
     }
   }),
@@ -80,7 +92,19 @@ export const BOT_PROJECT_METHODS = [
     ...notShared('workspace'),
     params: BotProjectDissolveParams,
     handler: async (params, context) => {
-      assertBotGroupOwner(context)
+      assertProjectRoomCaller(context)
+      if (isLocalBotCaller(context)) {
+        if (params.mode === 'delete') {
+          throw new InvalidArgumentError(
+            'Bots may archive project rooms, but permanent deletion requires the human owner.'
+          )
+        }
+        if (params.decisions.some((decision) => decision.allowProtected === true)) {
+          throw new InvalidArgumentError(
+            'Merging protected brain files (SOUL.md / skills / panels) requires human owner approval in Orca.'
+          )
+        }
+      }
       return dissolveProjectRoom(context.runtime, params)
     }
   }),
@@ -89,7 +113,7 @@ export const BOT_PROJECT_METHODS = [
     ...notShared('workspace'),
     params: BotProjectReopenParams,
     handler: async (params, context) => {
-      assertBotGroupOwner(context)
+      assertProjectRoomCaller(context)
       return reopenProjectRoom(context.runtime, params, {
         openTab: shouldOpenTabOnHost(context, params.openTab)
       })

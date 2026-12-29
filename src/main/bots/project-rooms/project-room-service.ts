@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { Bot } from '../../../shared/bot-types'
 import type { BotGroup } from '../../../shared/bots/bot-group'
 import {
@@ -17,6 +18,7 @@ import { InvalidArgumentError } from '../../runtime/rpc/core'
 import { botHomeFolder } from '../bot-home'
 import { discardBotClone } from '../clones/bot-brain-git'
 import { createBotGroup, requireGroupBots } from '../bot-group-membership'
+import { sendBotGroupMessage } from '../bot-group-delivery'
 import { openGroupRoomTabs, type BotGroupRoomTabOptions } from '../bot-group-room-tabs'
 import { runtimeBotGroups } from '../bot-group-runtime'
 import {
@@ -37,11 +39,18 @@ function findBotById(runtime: OrcaRuntimeService, botId: string): Bot | undefine
 }
 
 function normalizeOptionalString(value: string | null | undefined): string | undefined {
-  if (typeof value !== 'string') {
+  const trimmed = typeof value === 'string' ? value.trim() : ''
+  return trimmed.length > 0 ? trimmed : undefined
+}
+
+function optionalField(
+  incoming: string | null | undefined,
+  current: string | undefined
+): string | undefined {
+  if (incoming === null) {
     return undefined
   }
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : undefined
+  return incoming !== undefined ? normalizeOptionalString(incoming) : current
 }
 
 function requireProjectGroup(runtime: OrcaRuntimeService, groupId: string): BotGroup {
@@ -119,13 +128,40 @@ export async function listProjectRooms(
     .sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
+function resolveProjectBotIds(
+  runtime: OrcaRuntimeService,
+  input: Pick<BotProjectCreateInput, 'botIds' | 'botNames'>
+): string[] {
+  const localBots = runtime.bots.list().filter((entry) => entry.hostId === 'local')
+  const resolved = new Set<string>(input.botIds ?? [])
+  for (const rawName of input.botNames ?? []) {
+    const target = rawName.trim()
+    const matches = localBots.filter((entry) => entry.name === target)
+    if (matches.length === 0) {
+      throw new InvalidArgumentError(`Local bot not found by name: ${target}`)
+    }
+    if (matches.length > 1) {
+      const ids = matches.map((m) => `${m.id} (${m.folder})`).join(', ')
+      throw new InvalidArgumentError(
+        `Multiple local bots share name "${target}"; specify botIds instead: ${ids}`
+      )
+    }
+    resolved.add(matches[0].id)
+  }
+  if (resolved.size === 0) {
+    throw new InvalidArgumentError('At least one local bot is required to create a project room.')
+  }
+  return [...resolved]
+}
+
 export async function createProjectRoom(
   runtime: OrcaRuntimeService,
   input: BotProjectCreateInput,
   tabOptions: BotGroupRoomTabOptions = {}
 ): Promise<{ group: BotGroup; project: ProjectRoomRecord }> {
   const groups = runtimeBotGroups(runtime)
-  const bots = requireGroupBots(groups, input.botIds)
+  const botIds = resolveProjectBotIds(runtime, input)
+  const bots = requireGroupBots(groups, botIds)
   const slug = sanitizeProjectSlug(input.slug?.trim() || input.name)
   const provisioned: { bot: Bot; binding: ProjectMemberCloneBinding }[] = []
   try {
@@ -142,11 +178,7 @@ export async function createProjectRoom(
       provisioned.map(({ bot, binding }) => [bot.id, binding.worktreePath])
     )
     const group = groups.named(
-      await createBotGroup(
-        groups,
-        { name: input.name, botIds: input.botIds },
-        { hostLaunchDirectoryByBotId }
-      )
+      await createBotGroup(groups, { name: input.name, botIds }, { hostLaunchDirectoryByBotId })
     )
     const now = Date.now()
     const memberClones: Record<string, ProjectMemberCloneBinding> = {}
@@ -175,6 +207,14 @@ export async function createProjectRoom(
     if (tabOptions.openTab) {
       await openGroupRoomTabs(groups, group)
     }
+    if (input.initialMessage) {
+      await sendBotGroupMessage(groups, {
+        groupId: group.id,
+        messageId: randomUUID(),
+        revision: group.revision,
+        text: input.initialMessage
+      })
+    }
     groups.changed(group.id)
     return { group, project }
   } catch (error) {
@@ -195,30 +235,10 @@ export async function updateProjectRoomMeta(
     ...current,
     ...(input.status ? { status: input.status } : {}),
     ...(input.tags ? { tags: input.tags } : {}),
-    category:
-      input.category === null
-        ? undefined
-        : input.category !== undefined
-          ? normalizeOptionalString(input.category)
-          : current.category,
-    summary:
-      input.summary === null
-        ? undefined
-        : input.summary !== undefined
-          ? normalizeOptionalString(input.summary)
-          : current.summary,
-    repoPath:
-      input.repoPath === null
-        ? undefined
-        : input.repoPath !== undefined
-          ? normalizeOptionalString(input.repoPath)
-          : current.repoPath,
-    previewUrl:
-      input.previewUrl === null
-        ? undefined
-        : input.previewUrl !== undefined
-          ? normalizeOptionalString(input.previewUrl)
-          : current.previewUrl,
+    category: optionalField(input.category, current.category),
+    summary: optionalField(input.summary, current.summary),
+    repoPath: optionalField(input.repoPath, current.repoPath),
+    previewUrl: optionalField(input.previewUrl, current.previewUrl),
     updatedAt: Date.now()
   }
   await writeProjectRoomRecord(group.folder, next)

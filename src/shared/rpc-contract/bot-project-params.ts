@@ -16,17 +16,24 @@ export const BotProjectsListParams = lazyZodSchema(() =>
 )
 
 export const BotProjectCreateParams = lazyZodSchema(() =>
-  z.object({
-    name: BotNameSchema,
-    botIds: z.array(z.string().min(1)).min(1).max(16),
-    slug: z.string().trim().max(40).optional(),
-    category: z.string().trim().max(48).optional(),
-    tags: z.array(projectTagField()).max(12).optional(),
-    summary: z.string().trim().max(400).optional(),
-    repoPath: z.string().trim().max(512).optional(),
-    previewUrl: z.string().trim().max(512).optional(),
-    openTab: z.boolean().optional()
-  })
+  z
+    .object({
+      name: BotNameSchema,
+      botIds: z.array(z.string().min(1)).max(16).optional(),
+      botNames: z.array(z.string().trim().min(1)).max(16).optional(),
+      slug: z.string().trim().max(40).optional(),
+      category: z.string().trim().max(48).optional(),
+      tags: z.array(projectTagField()).max(12).optional(),
+      summary: z.string().trim().max(400).optional(),
+      repoPath: z.string().trim().max(512).optional(),
+      previewUrl: z.string().trim().max(512).optional(),
+      /** Optional kickoff brief posted immediately to wake up the room's clones. */
+      initialMessage: z.string().trim().min(1).max(8000).optional(),
+      openTab: z.boolean().optional()
+    })
+    .refine((value) => (value.botIds?.length ?? 0) + (value.botNames?.length ?? 0) > 0, {
+      message: 'At least one botId or botName is required.'
+    })
 )
 
 export const BotProjectUpdateMetaParams = lazyZodSchema(() =>
